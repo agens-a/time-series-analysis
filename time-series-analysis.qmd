@@ -1,0 +1,199 @@
+---
+title: "time-series-analysis"
+editor: visual
+format:
+  pdf:
+    toc: true
+    fig-pos: "H"
+    code-fold: false
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+# 1
+
+```{r}
+library(forecast)
+library(ggplot2)
+library(dplyr)
+
+# Wczytanie danych z pliku CSV
+dane_raw <- read.csv("dane9.csv", header = TRUE, sep = ",", dec = ".")
+dane_raw <- dane_raw[order(dane_raw$t), ]
+wektor_danych <- as.numeric(dane_raw$x)
+
+# Sprawdzenie braków danych
+stopifnot(!any(is.na(wektor_danych)))
+
+# Utworzenie szeregu ts z końcem w grudniu 2026 r
+szereg_ts <- ts(wektor_danych, end = c(2026, 12), frequency = 12)
+
+cat("Początek szeregu:", paste(start(szereg_ts), collapse = "-"), "\n")
+cat("Koniec szeregu:", paste(end(szereg_ts), collapse = "-"), "\n")
+cat("Częstotliwość:", frequency(szereg_ts), "\n")
+cat("Liczba obserwacji:", length(szereg_ts), "\n")
+```
+
+# 2
+
+```{r}
+h_test <- 12
+n_all <- length(szereg_ts)
+T_len <- n_all - h_test
+
+# Podział chronologiczny za pomocą window()
+train <- window(szereg_ts, end = time(szereg_ts)[T_len])
+test  <- window(szereg_ts, start = time(szereg_ts)[T_len + 1])
+
+cat("Zbiór treningowy — liczebność (T):", length(train),
+    "| zakres:", paste(start(train), collapse = "-"), "do", paste(end(train), collapse = "-"), "\n")
+cat("Zbiór testowy — liczebność (h):", length(test),
+    "| zakres:", paste(start(test), collapse = "-"), "do", paste(end(test), collapse = "-"), "\n")
+
+# Statystyki opisowe dla zbioru treningowego
+statystyki <- data.frame(
+  Statystyka = c("Średnia", "Mediana", "Odchylenie standardowe", "Minimum", "Maksimum"),
+  Wartosc = round(c(mean(train), median(train), sd(train), min(train), max(train)), 2)
+)
+statystyki
+```
+
+# 3 (oraz z 2 wskazanie wartości odstających)
+
+```{r}
+#| fig-height: 7
+par(mfrow = c(2, 1))
+plot(train,
+     main = "Szereg czasowy — zbiór treningowy",
+     xlab = "Rok", ylab = "Wartość", col = "steelblue", lwd = 1.5)
+acf(train, lag.max = 36,
+    main = "Próbkowa funkcja autokorelacji (ACF) danych treningowych")
+par(mfrow = c(1, 1))
+
+# Wykres sezonowy (pakiet forecast)
+ggseasonplot(train, year.labels = TRUE, continuous = TRUE) +
+  labs(title = "Wykres sezonowy danych treningowych",
+       x = "Miesiąc", y = "Wartość") +
+  theme_minimal()
+
+# Wykres pudełkowy według miesięcy
+boxplot(train ~ cycle(train),
+        names = month.abb,
+        main = "Rozkład wartości według miesięcy (zbiór treningowy)",
+        xlab = "Miesiąc", ylab = "Wartość", col = "lightblue")
+
+```
+
+# 4
+
+```{r}
+
+
+```
+
+# 5
+
+```{r}
+
+
+```
+
+# 6
+
+```{r}
+
+
+```
+
+# 7
+
+```{r}
+
+
+```
+
+# 8
+
+```{r}
+
+
+```
+
+# 9
+
+```{r}
+
+
+```
+
+# 10
+
+```{r}
+
+
+```
+
+# 11
+
+```{r}
+
+
+```
+
+# 12
+
+```{r}
+
+
+```
+
+# 13
+
+```{r}
+
+
+```
+
+# 14
+
+```{r}
+
+
+```
+
+# 15
+
+```{r}
+
+
+```
+
+# 16
+
+```{r}
+
+
+```
+
+# 17
+
+```{r}
+
+
+```
+
+# 18
+
+```{r}
+
+
+```
+
+# 19
+
+```{r}
+
+
+```
