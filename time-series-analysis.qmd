@@ -1,33 +1,45 @@
 ---
-title: "time-series-analysis"
+title: "Projekt zaliczeniowy – analiza szeregów czasowych"
+subtitle: "Zbiór danych nr 1"
+author:
+  - "Anna Górecka ( )"
+  - "Mikołaj Kałajtan ( )"
+date: "2027"
 editor: visual
 format:
   pdf:
-    toc: true
+    classoption: titlepage
     fig-pos: "H"
     code-fold: false
+    fig-width: 8
+    fig-height: 6
 execute:
-  echo: true
+  echo: false
   warning: false
   message: false
+knitr:
+  opts_chunk:
+    fig.path: "images/"
 ---
 
 # 1
+
+Utworzono miesięczny szereg czasowy `szereg_ts` o częstotliwości równej 12. Szereg liczy łącznie 180 obserwacji i obejmuje okres od stycznia 2012 r. do grudnia 2026 r. — dokładnie 15 lat.
 
 ```{r}
 library(forecast)
 library(ggplot2)
 library(dplyr)
 
-# Wczytanie danych z pliku CSV
-dane_raw <- read.csv("dane9.csv", header = TRUE, sep = ",", dec = ".")
+#wczytanie danych z pliku CSV
+dane_raw <- read.csv("dane1.csv", header = TRUE, sep = ",", dec = ".")
 dane_raw <- dane_raw[order(dane_raw$t), ]
 wektor_danych <- as.numeric(dane_raw$x)
 
-# Sprawdzenie braków danych
+#sprawdzenie braków danych
 stopifnot(!any(is.na(wektor_danych)))
 
-# Utworzenie szeregu ts z końcem w grudniu 2026 r
+#utworzenie szeregu ts z końcem w grudniu 2026
 szereg_ts <- ts(wektor_danych, end = c(2026, 12), frequency = 12)
 
 cat("Początek szeregu:", paste(start(szereg_ts), collapse = "-"), "\n")
@@ -38,12 +50,19 @@ cat("Liczba obserwacji:", length(szereg_ts), "\n")
 
 # 2
 
+Dane podzielono chronologicznie na dwa rozłączne zbiory:
+
+-   Zbiór treningowy: $T = 168$ obserwacji, zakres od 2012-1 do 2025-12.
+-   Zbiór testowy: $h = 12$ ostatnich obserwacji, zakres od 2026-1 do 2026-12.
+
+Podstawowe statystyki opisowe dla zbioru treningowego wynoszą:
+
 ```{r}
 h_test <- 12
 n_all <- length(szereg_ts)
 T_len <- n_all - h_test
 
-# Podział chronologiczny za pomocą window()
+#podział chronologiczny
 train <- window(szereg_ts, end = time(szereg_ts)[T_len])
 test  <- window(szereg_ts, start = time(szereg_ts)[T_len + 1])
 
@@ -52,7 +71,7 @@ cat("Zbiór treningowy — liczebność (T):", length(train),
 cat("Zbiór testowy — liczebność (h):", length(test),
     "| zakres:", paste(start(test), collapse = "-"), "do", paste(end(test), collapse = "-"), "\n")
 
-# Statystyki opisowe dla zbioru treningowego
+#statystyki opisowe dla zbioru treningowego
 statystyki <- data.frame(
   Statystyka = c("Średnia", "Mediana", "Odchylenie standardowe", "Minimum", "Maksimum"),
   Wartosc = round(c(mean(train), median(train), sd(train), min(train), max(train)), 2)
@@ -60,15 +79,23 @@ statystyki <- data.frame(
 statystyki
 ```
 
-# 3 (oraz z 2 wskazanie wartości odstających)
+Średnia i mediana są bardzo podobne, co wskazuje na symetryczny rozkład wartości wokół poziomu centralnego i brak silnej skośności.\
+
+# 3
+
+Na podstawie czterech wykresów można sformułować następujące wnioski:
+
+-   Trend: Na wykresie czasowym wyraźnie widać silny trend rosnący. Z roku na rok wartości szeregu systematycznie przesuwają się w górę w stałym tempie, a na wykresie sezonowym krzywe odpowiadające kolejnym latom (2012–2025) układają się równolegle jedna nad drugą.
+-   Sezonowość: Szereg charakteryzuje się bardzo silną, regularną sezonowością roczną. W każdym analizowanym roku lokalne minimum przypada w sierpniu, a maksimum w grudniu i styczniu (taki sam schemat potwierdzają wykresy pudełkowe według miesięcy).
+-   Zmiany skali wahań (wariancja): Amplituda wahań sezonowych pozostaje stała w czasie (niezależna od rosnącego poziomu szeregu) — różnica między szczytem zimowym a dołkiem letnim jest w 2025 r. taka sama jak w 2012 r. (wysokość pudełek na wykresie pudełkowym również jest zbliżona dla wszystkich miesięcy). Wskazuje to na addytywny charakter składowych.
+-   Funkcja autokorelacji (ACF): Wartości próbkowej ACF są początkowo dodatnie i wygasają bardzo powoli, pozostając poza pasem ufności ($\pm 1.96/\sqrt{T}$) aż do okolic opóźnienia ok. 3 roku. Następnie autokorelacja przechodzi w okolice zera, a dla większych opóźnień (powyżej ok. 5 roku) przyjmuje coraz silniejsze wartości ujemne. Wynika to bezpośrednio z obecności silnego trendu rosnącego: przy obliczaniu ACF porównywane są odchylenia od jednej średniej ogólnej dla całego okresu. Dla małych opóźnień zestawiane są okresy leżące po tej samej stronie średniej (stąd korelacja dodatnia), natomiast dla dużych opóźnień porównywane są niskie wartości z początku okresu (poniżej średniej) z wysokimi wartościami z końca okresu (powyżej średniej), co daje korelację ujemną. Na całej długości wykresu utrzymuje się wyraźna falowość z cyklem rocznym, co potwierdza niestacjonarność szeregu.
 
 ```{r}
-#| fig-height: 7
 par(mfrow = c(2, 1))
 plot(train,
      main = "Szereg czasowy — zbiór treningowy",
      xlab = "Rok", ylab = "Wartość", col = "steelblue", lwd = 1.5)
-acf(train, lag.max = 36,
+acf(train, lag.max = 96,
     main = "Próbkowa funkcja autokorelacji (ACF) danych treningowych")
 par(mfrow = c(1, 1))
 
@@ -78,33 +105,131 @@ ggseasonplot(train, year.labels = TRUE, continuous = TRUE) +
        x = "Miesiąc", y = "Wartość") +
   theme_minimal()
 
-# Wykres pudełkowy według miesięcy
+```
+
+Na wykresie czasowym zbioru treningowego oraz na wykresach pudełkowych nie widać żadnych obserwacji nietypowych ani odstających — przebieg jest bardzo gładki i regularny, bez nagłych skoków czy załamań.
+
+```{r}
+#wykres pudełkowy według miesięcy
 boxplot(train ~ cycle(train),
         names = month.abb,
         main = "Rozkład wartości według miesięcy (zbiór treningowy)",
         xlab = "Miesiąc", ylab = "Wartość", col = "lightblue")
-
 ```
 
 # 4
 
-```{r}
+Na wykresie widać, że obie średnie ruchome z 11 obserwacji skutecznie wygładzają wahania sezonowe i uwidaczniają rosnący trend szeregu. Oba filtry generują łącznie po 10 braków danych, różni się jednak ich położenie:
 
+-   Filtr symetryczny (`sides = 2`, niebieska linia): wykorzystuje 5 obserwacji wcześniejszych, bieżącą oraz 5 obserwacji późniejszych względem wygładzanego punktu. Z tego powodu na początku i na końcu szeregu powstaje po 5 braków. Ze względu na korzystanie z przyszłych wartości filtr ten służy wyłącznie do opisu historycznego przebiegu, a nie do prognozowania.
+-   Filtr jednostronny (`sides = 1`, czerwona linia): wykorzystuje wyłącznie obserwację bieżącą oraz 10 obserwacji wcześniejszych, dzięki czemu wszystkie 10 braków występuje na początku szeregu, a wygładzenie sięga ostatniej obserwacji treningowej. Ponieważ przy rosnącym trendzie średnia opiera się tylko na niższych wartościach z przeszłości, krzywa ta jest przesunięta w prawo (opóźniona) i leży nieco poniżej filtra symetrycznego.
+
+```{r}
+#wygładzanie średnią ruchomą z 11 obserwacji (równe wagi 1/11)
+smooth_center <- stats::filter(train, rep(1 / 11, 11), sides = 2)
+smooth_past   <- stats::filter(train, rep(1 / 11, 11), sides = 1)
+
+#wykres obu wygładzeń
+plot(train,
+     main = "Wygładzanie średnią ruchomą (k = 11, wagi 1/11)",
+     xlab = "Rok", ylab = "Wartość", col = "gray40")
+lines(smooth_center, col = "steelblue", lwd = 2, lty = 2)
+lines(smooth_past, col = "firebrick", lwd = 2, lty = 3)
+legend("topleft",
+       legend = c("Dane treningowe",
+                  "Średnia symetryczna (sides = 2)",
+                  "Średnia jednostronna (sides = 1)"),
+       col = c("gray40", "steelblue", "firebrick"),
+       lty = c(1, 2, 3), lwd = c(1, 2, 2), bty = "n")
+
+#sprawdzenie liczby braków danych (NA)
+c(braki_symetryczna = sum(is.na(smooth_center)),
+  braki_jednostronna = sum(is.na(smooth_past)))
 
 ```
 
 # 5
 
+Wybór rodzaju dekompozycji i decyzja o logarytmowaniu: Zastosowano klasyczną dekompozycję addytywną ($X_t = m_t + s_t + e_t$), ponieważ amplituda wahań sezonowych pozostaje stała w całym okresie 2012–2025 mimo wyraźnego trendu rosnącego. Z tego samego powodu nie logarytmowano danych — transformacja logarytmiczna jest potrzebna wtedy, gdy używamy modelu multiplikatywnego.\
+
+-   Trend: Wyodrębniona składowa trendu ma niemal idealnie liniowy, rosnący przebieg w całym badanym okresie (na obu brzegach występują braki `NA` wynikające z zastosowania w `decompose()` centrowanej średniej ruchomej).
+-   Sezonowość: Składowa sezonowa oraz wykres słupkowy 12 efektów sezonowych potwierdzają silny i bardzo regularny cykl roczny. Najwyższe dodatnie efekty sezonowe występują w miesiącach zimowych (styczeń, luty, grudzień i marzec). Najgłębsze ujemne efekty przypadają na miesiące letnie i wczesnojesienne (sierpień, wrzesień i lipiec). W modelu addytywnym suma efektów sezonowych wynosi 0.
+-   Składnik resztowy: Składnik losowy waha się wokół zera w bardzo wąskim przedziale (między ok. -0,6 a +0,4), co stanowi znikomy ułamek całkowitej skali danych. W końcówce okresu widać nieco większą amplitudę wahań reszt niż w latach wcześniejszych, jednak nie pojawiają się żadne gwałtowne wartości odstające.
+
 ```{r}
+#dekompozycja klasyczna addytywna
+dek <- decompose(train, type = "additive")
+plot(dek)
 
+#wykres słupkowy 12 efektów sezonowych z dekompozycji
+efekty_sez <- dek$figure
+names(efekty_sez) <- month.abb
+barplot(efekty_sez,
+        main = "12 efektów sezonowych (dekompozycja addytywna)",
+        xlab = "Miesiąc", ylab = "Efekt sezonowy", col = "steelblue")
 
+#podgląd wartości liczbowych 12 efektów sezonowych
+round(efekty_sez, 2)
 ```
 
 # 6
 
+Dopasowano dwa deterministyczne modele trendu metodą najmniejszych kwadratów (`lm()`): liniowy oraz kwadratowy.
+
+-   Porównanie trendów: Na wykresie obie dopasowane krzywe niemal idealnie się pokrywają, bardzo dobrze oddając ogólny, rosnący kierunek zmian szeregu. Model kwadratowy wyjaśnia ok. 78,2% zmienności danych ($R^2 = 0{,}7816$, skorygowany $R^2 = 0{,}7789$), przy wysokim błędzie standardowym reszt równym 22,02 (reszty mieszczą się w przedziale od $-35{,}55$ do $29{,}71$). Test ANOVA porównujący oba modele wykazał, że dodanie składnika kwadratowego $t^2$ zmniejsza sumę kwadratów reszt z $80\,190$ do $79\,995$ ($F = 0{,}4024$, $p = 0{,}5267$). Ponieważ $p > 0{,}05$, składnik kwadratowy jest nieistotny statystycznie — w zupełności wystarcza prostszy trend liniowy.
+
 ```{r}
+#indeks czasu t oraz t^2
+t <- time(train)
+t2 <- t^2
 
+#model trendu liniowego: m_t = beta_0 + beta_1 * t
+fit_lin <- lm(train ~ t)
+summary(fit_lin)
 
+#model trendu kwadratowego: m_t = beta_0 + beta_1 * t + beta_2 * t^2
+fit_kwad <- lm(train ~ t + t2)
+summary(fit_kwad)
+
+#porównanie jakości dopasowania modeli (ANOVA)
+anova(fit_lin, fit_kwad)
+
+#wykres szeregu treningowego z dopasowanymi trendami
+plot(train,
+     main = "Dopasowanie trendu liniowego i kwadratowego (MNK)",
+     xlab = "Rok", ylab = "Wartość", col = "gray40")
+lines(ts(fitted(fit_lin), start = start(train), frequency = 12),
+      col = "steelblue", lwd = 2, lty = 2)
+lines(ts(fitted(fit_kwad), start = start(train), frequency = 12),
+      col = "firebrick", lwd = 2, lty = 1)
+legend("topleft",
+       legend = c("Dane treningowe", "Trend liniowy", "Trend kwadratowy"),
+       col = c("gray40", "steelblue", "firebrick"),
+       lty = c(1, 2, 1), lwd = c(1, 2, 2), bty = "n")
+
+```
+
+-   Analiza reszt i ich ACF: Wykresy reszt dla modelu liniowego i kwadratowego są niemal identyczne i wyraźnie nie przypominają białego szumu. Na obu wykresach czasowych widoczne są bardzo silne, regularne wahania okresowe (oscylujące między ok. $-35$ a $+30$), będące pozostałą po usunięciu trendu sezonowością roczną. Potwierdzają to wykresy funkcji autokorelacji (ACF): przyjmują one kształt regularnej sinusoidy i dla większości opóźnień znacznie przekraczają pasmo ufności ($\pm 1.96/\sqrt{T}$). Silne maksima dodatnie (rzędu $0{,}8$–$0{,}9$) występują dla opóźnień 12, 24 i 36 miesięcy, natomiast głębokie minima ujemne (poniżej $-0{,}7$) dla opóźnień 6, 18 i 30 miesięcy.
+-   Wniosek: Same deterministyczne modele trendu (zarówno liniowy, jak i kwadratowy) nie opisują pełnych zależności czasowych w danych — eliminują jedynie długookresowy wzrost, pozostawiając w resztach silną składową sezonową oraz bardzo wyraźną autokorelację.
+
+```{r}
+#reszty z obu modeli
+res_lin <- residuals(fit_lin)
+res_kwad <- residuals(fit_kwad)
+
+par(mfrow = c(2, 2))
+plot(ts(res_lin, start = start(train), frequency = 12),
+     main = "Reszty — trend liniowy",
+     xlab = "Rok", ylab = "Reszta", col = "darkgreen")
+abline(h = 0, col = "firebrick", lty = 2)
+acf(res_lin, lag.max = 36, main = "ACF reszt — trend liniowy")
+
+plot(ts(res_kwad, start = start(train), frequency = 12),
+     main = "Reszty — trend kwadratowy",
+     xlab = "Rok", ylab = "Reszta", col = "darkgreen")
+abline(h = 0, col = "firebrick", lty = 2)
+acf(res_kwad, lag.max = 36, main = "ACF reszt — trend kwadratowy")
+par(mfrow = c(1, 1))
 ```
 
 # 7
