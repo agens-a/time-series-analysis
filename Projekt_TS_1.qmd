@@ -4,7 +4,6 @@ subtitle: "Zbiór danych nr 1"
 author:
   - "Anna Górecka ( )"
   - "Mikołaj Kałajtan ( )"
-date: "2027"
 editor: visual
 format:
   pdf:
@@ -22,15 +21,18 @@ knitr:
     fig.path: "images/"
 ---
 
+```{r}
+#| include: false
+library(forecast)
+library(ggplot2)
+library(dplyr)
+```
+
 # 1
 
 Utworzono miesięczny szereg czasowy `szereg_ts` o częstotliwości równej 12. Szereg liczy łącznie 180 obserwacji i obejmuje okres od stycznia 2012 r. do grudnia 2026 r. — dokładnie 15 lat.
 
 ```{r}
-library(forecast)
-library(ggplot2)
-library(dplyr)
-
 #wczytanie danych z pliku CSV
 dane_raw <- read.csv("dane1.csv", header = TRUE, sep = ",", dec = ".")
 dane_raw <- dane_raw[order(dane_raw$t), ]
@@ -52,11 +54,6 @@ cat("Liczba obserwacji:", length(szereg_ts), "\n")
 
 Dane podzielono chronologicznie na dwa rozłączne zbiory:
 
--   Zbiór treningowy: $T = 168$ obserwacji, zakres od 2012-1 do 2025-12.
--   Zbiór testowy: $h = 12$ ostatnich obserwacji, zakres od 2026-1 do 2026-12.
-
-Podstawowe statystyki opisowe dla zbioru treningowego wynoszą:
-
 ```{r}
 h_test <- 12
 n_all <- length(szereg_ts)
@@ -66,11 +63,15 @@ T_len <- n_all - h_test
 train <- window(szereg_ts, end = time(szereg_ts)[T_len])
 test  <- window(szereg_ts, start = time(szereg_ts)[T_len + 1])
 
-cat("Zbiór treningowy — liczebność (T):", length(train),
-    "| zakres:", paste(start(train), collapse = "-"), "do", paste(end(train), collapse = "-"), "\n")
-cat("Zbiór testowy — liczebność (h):", length(test),
-    "| zakres:", paste(start(test), collapse = "-"), "do", paste(end(test), collapse = "-"), "\n")
+cat("- Zbiór treningowy:  T =", length(train),
+    "| zakres od", paste(start(train), collapse = "-"), "do", paste(end(train), collapse = "-"), "\n")
+cat("- Zbiór testowy:  h =", length(test),
+    "| zakres od", paste(start(test), collapse = "-"), "do", paste(end(test), collapse = "-"), "\n")
+```
 
+Podstawowe statystyki opisowe dla zbioru treningowego wynoszą:
+
+```{r}
 #statystyki opisowe dla zbioru treningowego
 statystyki <- data.frame(
   Statystyka = c("Średnia", "Mediana", "Odchylenie standardowe", "Minimum", "Maksimum"),
@@ -83,7 +84,7 @@ statystyki
 
 # 3
 
-Na podstawie czterech wykresów można sformułować następujące wnioski:
+Na podstawie wykresów można sformułować następujące wnioski:
 
 -   Trend: Na wykresie czasowym wyraźnie widać silny trend rosnący. Z roku na rok wartości szeregu systematycznie przesuwają się w górę w stałym tempie, a na wykresie sezonowym krzywe odpowiadające kolejnym latom (2012–2025) układają się równolegle jedna nad drugą.
 -   Sezonowość: Szereg charakteryzuje się bardzo silną, regularną sezonowością roczną. W każdym analizowanym roku lokalne minimum przypada w sierpniu, a maksimum w grudniu i styczniu (taki sam schemat potwierdzają wykresy pudełkowe według miesięcy).
@@ -91,6 +92,7 @@ Na podstawie czterech wykresów można sformułować następujące wnioski:
 -   Funkcja autokorelacji (ACF): Wartości próbkowej ACF są początkowo dodatnie i wygasają bardzo powoli, pozostając poza pasem ufności ($\pm 1.96/\sqrt{T}$) aż do okolic opóźnienia ok. 3 roku. Następnie autokorelacja przechodzi w okolice zera, a dla większych opóźnień (powyżej ok. 5 roku) przyjmuje coraz silniejsze wartości ujemne. Wynika to bezpośrednio z obecności silnego trendu rosnącego: przy obliczaniu ACF porównywane są odchylenia od jednej średniej ogólnej dla całego okresu. Dla małych opóźnień zestawiane są okresy leżące po tej samej stronie średniej (stąd korelacja dodatnia), natomiast dla dużych opóźnień porównywane są niskie wartości z początku okresu (poniżej średniej) z wysokimi wartościami z końca okresu (powyżej średniej), co daje korelację ujemną. Na całej długości wykresu utrzymuje się wyraźna falowość z cyklem rocznym, co potwierdza niestacjonarność szeregu.
 
 ```{r}
+#| fig-height: 7
 par(mfrow = c(2, 1))
 plot(train,
      main = "Szereg czasowy — zbiór treningowy",
@@ -121,14 +123,21 @@ boxplot(train ~ cycle(train),
 
 Na wykresie widać, że obie średnie ruchome z 11 obserwacji skutecznie wygładzają wahania sezonowe i uwidaczniają rosnący trend szeregu. Oba filtry generują łącznie po 10 braków danych, różni się jednak ich położenie:
 
--   Filtr symetryczny (`sides = 2`, niebieska linia): wykorzystuje 5 obserwacji wcześniejszych, bieżącą oraz 5 obserwacji późniejszych względem wygładzanego punktu. Z tego powodu na początku i na końcu szeregu powstaje po 5 braków. Ze względu na korzystanie z przyszłych wartości filtr ten służy wyłącznie do opisu historycznego przebiegu, a nie do prognozowania.
--   Filtr jednostronny (`sides = 1`, czerwona linia): wykorzystuje wyłącznie obserwację bieżącą oraz 10 obserwacji wcześniejszych, dzięki czemu wszystkie 10 braków występuje na początku szeregu, a wygładzenie sięga ostatniej obserwacji treningowej. Ponieważ przy rosnącym trendzie średnia opiera się tylko na niższych wartościach z przeszłości, krzywa ta jest przesunięta w prawo (opóźniona) i leży nieco poniżej filtra symetrycznego.
-
 ```{r}
 #wygładzanie średnią ruchomą z 11 obserwacji (równe wagi 1/11)
 smooth_center <- stats::filter(train, rep(1 / 11, 11), sides = 2)
 smooth_past   <- stats::filter(train, rep(1 / 11, 11), sides = 1)
 
+#braki danych (NA)
+cat("Liczba braków danych (NA):\n",
+    "- średnia symetryczna (sides = 2):", sum(is.na(smooth_center)), "\n",
+    "- średnia jednostronna (sides = 1):", sum(is.na(smooth_past)), "\n")
+```
+
+-   Filtr symetryczny (`sides = 2`, niebieska linia): wykorzystuje 5 obserwacji wcześniejszych, bieżącą oraz 5 obserwacji późniejszych względem wygładzanego punktu. Z tego powodu na początku i na końcu szeregu powstaje po 5 braków. Ze względu na korzystanie z przyszłych wartości filtr ten służy wyłącznie do opisu historycznego przebiegu, a nie do prognozowania.
+-   Filtr jednostronny (`sides = 1`, czerwona linia): wykorzystuje wyłącznie obserwację bieżącą oraz 10 obserwacji wcześniejszych, dzięki czemu wszystkie 10 braków występuje na początku szeregu, a wygładzenie sięga ostatniej obserwacji treningowej. Ponieważ przy rosnącym trendzie średnia opiera się tylko na niższych wartościach z przeszłości, krzywa ta jest przesunięta w prawo (opóźniona) i leży nieco poniżej filtra symetrycznego.
+
+```{r}
 #wykres obu wygładzeń
 plot(train,
      main = "Wygładzanie średnią ruchomą (k = 11, wagi 1/11)",
@@ -141,11 +150,6 @@ legend("topleft",
                   "Średnia jednostronna (sides = 1)"),
        col = c("gray40", "steelblue", "firebrick"),
        lty = c(1, 2, 3), lwd = c(1, 2, 2), bty = "n")
-
-#sprawdzenie liczby braków danych (NA)
-c(braki_symetryczna = sum(is.na(smooth_center)),
-  braki_jednostronna = sum(is.na(smooth_past)))
-
 ```
 
 # 5
@@ -167,7 +171,10 @@ names(efekty_sez) <- month.abb
 barplot(efekty_sez,
         main = "12 efektów sezonowych (dekompozycja addytywna)",
         xlab = "Miesiąc", ylab = "Efekt sezonowy", col = "steelblue")
+```
 
+```{r}
+#| include: false
 #podgląd wartości liczbowych 12 efektów sezonowych
 round(efekty_sez, 2)
 ```
@@ -176,7 +183,7 @@ round(efekty_sez, 2)
 
 Dopasowano dwa deterministyczne modele trendu metodą najmniejszych kwadratów (`lm()`): liniowy oraz kwadratowy.
 
--   Porównanie trendów: Na wykresie obie dopasowane krzywe niemal idealnie się pokrywają, bardzo dobrze oddając ogólny, rosnący kierunek zmian szeregu. Model kwadratowy wyjaśnia ok. 78,2% zmienności danych ($R^2 = 0{,}7816$, skorygowany $R^2 = 0{,}7789$), przy wysokim błędzie standardowym reszt równym 22,02 (reszty mieszczą się w przedziale od $-35{,}55$ do $29{,}71$). Test ANOVA porównujący oba modele wykazał, że dodanie składnika kwadratowego $t^2$ zmniejsza sumę kwadratów reszt z $80\,190$ do $79\,995$ ($F = 0{,}4024$, $p = 0{,}5267$). Ponieważ $p > 0{,}05$, składnik kwadratowy jest nieistotny statystycznie — w zupełności wystarcza prostszy trend liniowy.
+-   Porównanie trendów: Na wykresie obie dopasowane krzywe niemal idealnie się pokrywają, bardzo dobrze oddając ogólny, rosnący kierunek zmian szeregu. Model kwadratowy wyjaśnia ok. 78,2% zmienności danych ($R^2 = 0,7816$, skorygowany $R^2 = 0,7789$), przy wysokim błędzie standardowym reszt równym $22,02$ (reszty mieszczą się w przedziale od $-35,55$ do $29,71$). Test ANOVA porównujący oba modele wykazał, że dodanie składnika kwadratowego $t^2$ zmniejsza sumę kwadratów reszt z $80\,190$ do $79\,995$ ($F = 0,4024$, $p = 0,5267$). Ponieważ $p > 0,05$, składnik kwadratowy jest nieistotny statystycznie.Zatem wystarczy prostszy trend liniowy.
 
 ```{r}
 #indeks czasu t oraz t^2
@@ -209,10 +216,10 @@ legend("topleft",
 
 ```
 
--   Analiza reszt i ich ACF: Wykresy reszt dla modelu liniowego i kwadratowego są niemal identyczne i wyraźnie nie przypominają białego szumu. Na obu wykresach czasowych widoczne są bardzo silne, regularne wahania okresowe (oscylujące między ok. $-35$ a $+30$), będące pozostałą po usunięciu trendu sezonowością roczną. Potwierdzają to wykresy funkcji autokorelacji (ACF): przyjmują one kształt regularnej sinusoidy i dla większości opóźnień znacznie przekraczają pasmo ufności ($\pm 1.96/\sqrt{T}$). Silne maksima dodatnie (rzędu $0{,}8$–$0{,}9$) występują dla opóźnień 12, 24 i 36 miesięcy, natomiast głębokie minima ujemne (poniżej $-0{,}7$) dla opóźnień 6, 18 i 30 miesięcy.
--   Wniosek: Same deterministyczne modele trendu (zarówno liniowy, jak i kwadratowy) nie opisują pełnych zależności czasowych w danych — eliminują jedynie długookresowy wzrost, pozostawiając w resztach silną składową sezonową oraz bardzo wyraźną autokorelację.
+-   Analiza reszt i ich ACF: Wykresy reszt dla modelu liniowego i kwadratowego są niemal identyczne i nie przypominają białego szumu. Na obu wykresach czasowych widoczne są bardzo silne, regularne wahania okresowe (oscylujące między ok. $-35$ a $+30$). Są one sezonowością roczną, która pozostała po usunięciu trendu. Potwierdzają to wykresy funkcji autokorelacji (ACF): przyjmują one kształt regularnej sinusoidy i dla większości opóźnień znacznie przekraczają pasmo ufności ($\pm 1.96/\sqrt{T}$). Silne maksima dodatnie (rzędu $0,8$–$0,9$) występują dla opóźnień 12, 24 i 36 miesięcy, natomiast głębokie minima ujemne (poniżej $-0,7$) dla opóźnień 6, 18 i 30 miesięcy.
 
 ```{r}
+#| fig-height: 7
 #reszty z obu modeli
 res_lin <- residuals(fit_lin)
 res_kwad <- residuals(fit_kwad)
@@ -232,26 +239,105 @@ acf(res_kwad, lag.max = 36, main = "ACF reszt — trend kwadratowy")
 par(mfrow = c(1, 1))
 ```
 
+Wniosek: Same deterministyczne modele trendu (zarówno liniowy, jak i kwadratowy) nie opisują pełnych zależności czasowych w danych — eliminują jedynie długookresowy wzrost, pozostawiając w resztach silną składową sezonową oraz bardzo wyraźną autokorelację.
+
 # 7
 
-```{r}
+Stacjonarny model ARMA nie jest rozsądnym przybliżeniem surowych danych treningowych. Słaba stacjonarność wymaga stałej w czasie wartości oczekiwanej, stałej wariancji oraz funkcji autokowariancji zależnej wyłącznie od opóźnienia — badany szereg nie spełnia tych warunków:
 
+-   Wykres i zmiany średniej: Na wykresie czasowym (z punktu 3) oraz na wykresie trendu (z punktu 5 i 6) widać wyraźny, niemal liniowy trend rosnący. Poziom szeregu systematycznie przesuwa się w górę w całym okresie 2012–2025, więc średnia nie jest stała w czasie. Dodatkowo w każdym roku powtarza się silny, okresowy cykl sezonowy.
+-   Zmiany skali wahań (wariancji): Amplituda wahań sezonowych pozostaje stabilna w całym badanym okresie — nie rośnie wraz z poziomem szeregu. Potwierdza to stałą skalę zmienności (addytywny charakter danych).
+-   Zachowanie ACF: Dla szeregu stacjonarnego próbkowa funkcja autokorelacji powinna szybko wygasać do zera (lub urywać się po kilku opóźnieniach). W przypadku analizowanych danych ACF pozostaje silnie dodatnia i wygasa bardzo powoli (przechodząc w okolice zera dopiero po ok. 3 latach), a dla większych opóźnień (powyżej ok. 5 lat) przyjmuje coraz silniejsze wartości ujemne. Na całej długości wykresu utrzymuje się również wyraźna falowość roczna.\
 
-```
+Wniosek: Choć wykresy i ACF w tym przypadku jednoznacznie wskazują na niestacjonarność szeregu wynikającą z trendu i sezonowości. Przed zastosowaniem modeli z klasy ARMA dane należy przekształcić za pomocą różnicowania.
 
 # 8
 
+Na podstawie wcześniejszej analizy nie zastosowano logarytmowania, ponieważ szereg charakteryzuje ma układ addytywny i nie wymaga stabilizacji wariancji. Aby uzyskać stacjonarność, konieczne było natomiast różnicowanie\*\*.
+
+-   Brak samego różnicowania zwykłego ($d = 1, D = 0$): Zrezygnowano z poprzestania na samym różnicowaniu zwykłym ($\nabla X_t = X_t - X_{t-1}$), ponieważ usuwa ono wyłącznie trend, pozostawiając silną sezonowość roczną. Zestawianie ze sobą sąsiednich miesięcy (np. grudnia z listopadem czy sierpnia z lipcem) sprawiłoby, że w szeregu oraz na wykresie ACF nadal utrzymywałaby się regularna fala o okresie 12 miesięcy.
+-   Różnicowanie sezonowe ($d = 0, D = 1$): Zastosowanie samego różnicowania sezonowego ($\nabla_{12} X_t = X_t - X_{t-12}$) skutecznie wyeliminowało roczne wahania sezonowe (zniknęła falowość na wykresie czasowym i w ACF). Szereg nie osiągnął jednak jeszcze stacjonarności — jego wartości nie wahają się stabilnie wokół stałej średniej (ok. 10,4), lecz powoli dryfują i wykazują tendencję spadkową (od ok. 11,4 do ok. 8,3). Potwierdza to wolne wygasanie ACF, która pozostaje poza pasmem ufności aż do opóźnienia ok. 1,7 roku.
+-   Różnicowanie sezonowe i zwykłe ($d = 1, D = 1$): Dopiero dołożenie różnicowania zwykłego do szeregu po różnicowaniu sezonowym: $$Y_t = \nabla \nabla_{12} X_t = (1 - B)(1 - B^{12}) X_t = (X_t - X_{t-12}) - (X_{t-1} - X_{t-13})$$ pozwoliło uzyskać szereg o cechach stacjonarności. Na wykresie czasowym wartości wahają się wokół zera w wąskim przedziale (od ok. $-0,25$ do $+0,25$), bez widocznego trendu i sezonowości. W tym przypadku próbkowa ACF wygasa bardzo szybko — wyraźnie poza pasmo ufności wystają jedynie pierwsze dwa opóźnienia, trzecie leży na samej granicy pasma, a wszystkie kolejne (w tym opóźnienia sezonowe: 1, 2 i 3 lata) mieszczą się wewnątrz pasma ufności.
+
 ```{r}
+#| fig-height: 8
+# Różnicowanie sezonowe (d = 0, D = 1)
+train_D1 <- diff(train, lag = 12)
 
+# Różnicowanie sezonowe i zwykłe (d = 1, D = 1)
+train_d1D1 <- diff(train_D1, differences = 1)
 
+# Porównanie wykresów czasowych przed i po różnicowaniu
+par(mfrow = c(3, 1), mar = c(3, 4, 2.5, 1))
+plot(train, main = "1. Szereg oryginalny (przed przekształceniem)",
+     xlab = "", ylab = "Wartość", col = "black")
+plot(train_D1, main = "2. Po różnicowaniu sezonowym (d = 0, D = 1)",
+     xlab = "", ylab = "Różnica", col = "steelblue")
+abline(h = mean(train_D1), col = "firebrick", lty = 2)
+plot(train_d1D1, main = "3. Po różnicowaniu sezonowym i zwykłym (d = 1, D = 1)",
+     xlab = "Rok", ylab = "Różnica", col = "darkgreen")
+abline(h = 0, col = "firebrick", lty = 2)
+par(mfrow = c(1, 1))
+
+# Porównanie ACF przed i po różnicowaniu
+par(mfrow = c(3, 1), mar = c(3, 4, 2.5, 1))
+acf(train, lag.max = 36, main = "ACF: szereg oryginalny")
+acf(train_D1, lag.max = 36, main = "ACF: po różnicowaniu sezonowym (d = 0, D = 1)")
+acf(train_d1D1, lag.max = 36, main = "ACF: po różnicowaniu sezonowym i zwykłym (d = 1, D = 1)")
+par(mfrow = c(1, 1))
+
+```
+
+-   PACF po samym różnicowaniu sezonowym ($d = 0, D = 1$): Dla opóźnienia 1 miesiąca widoczny jest pojedynczy, bardzo silny słupek bliski jedności, co potwierdza brak pełnej stacjonarności i zasadność wykonania różnicowania zwykłego.
+-   PACF po różnicowaniu sezonowym i zwykłym ($d = 1, D = 1$): Funkcja wykazuje jeden wyraźny, dodatni słupek dla opóźnienia 1 miesiąca (ok. $0,6$), po którym następuje gwałtowne ucięcie — praktycznie wszystkie pozostałe opóźnienia leżą wewnątrz pasma ufności.\
+
+```{r}
+#| fig-height: 6
+par(mfrow = c(2, 1), mar = c(3.5, 4, 2.5, 1))
+pacf(train_D1, lag.max = 36, main = "PACF: po różnicowaniu sezonowym (d = 0, D = 1)")
+pacf(train_d1D1, lag.max = 36, main = "PACF: po różnicowaniu sezonowym i zwykłym (d = 1, D = 1)")
+par(mfrow = c(1, 1))
+```
+
+Wniosek: Połączenie wykładniczo wygasającej ACF oraz gwałtownego ucięcia PACF po pierwszym opóźnieniu wskazuje, że przekształcony szereg może być dobrze opisany przez prosty model autoregresyjny $\text{AR}(1)$. Do dalszej analizy przyjęto szereg `train_d1D1` (rzędy różnicowania: $d = 1, D = 1$).
+
+```{r}
+#| include: false
+#Dodkowe potwierdzenie do funkcji z pakietu forecast
+nsdiffs(train)    # sprawdza zalecane D (sezonowe)
+ndiffs(train_D1)  # sprawdza zalecane d (zwykłe)
 ```
 
 # 9
 
+Na podstawie wykresów ACF i PACF szeregu po różnicowaniu sezonowym i zwykłym ($Y_t = \nabla \nabla_{12} X_t$, obiekt `train_d1D1`) zaproponowano dwa modele bez wyrazu wolnego (`include.mean = FALSE`, ponieważ przekształcony szereg waha się wokół zera):
+
+-   Model $\text{AR}(1)$: wybrany ze względu na klasyczny wzorzec widoczny na wykresach — PACF ma jeden wyraźny słupek dla opóźnienia 1, po którym następuje gwałtowne ucięcie, a ACF wygasa szybko i wykładniczo.
+-   Model $\text{MA}(2)$: rozważony jako alternatywa przy założeniu, że próbkowa ACF urywa się po dwóch pierwszych wyraźnie istotnych opóźnieniach (trzecie leży na samej granicy pasma ufności).
+
+Modele oszacowano funkcją `Arima()` (przyjmując standardową dla R konwencję ze znakiem plus przy składnikach średniej ruchomej; $\varepsilon_t$ oznacza biały szum o średniej 0 i wariancji $\hat{\sigma}^2$):
+
+-   Model $\text{AR}(1)$ — `ARIMA(1,0,0) with zero mean`:
+    -   Oszacowane parametry: $\hat{\phi}_1 = 0,6472$ (błąd standardowy $\text{s.e.} = 0,0630$), wariancja składnika losowego $\hat{\sigma}^2 = 0,005908$.
+    -   Równanie modelu: $$Y_t = 0{,}6472\, Y_{t-1} + \varepsilon_t, \quad \varepsilon_t \sim \text{WN}(0,\; 0{,}005908)$$
+    -   Kryteria informacyjne: $\text{AIC} = -351,98$, $\text{AICc} = -351,90$, $\text{BIC} = -345,89$ (log-wiarygodność: $177,99$).
+    -   Parametr $\hat{\phi}_1$ jest wyraźnie istotny statystycznie i spełnia warunek stacjonarności ($|\hat{\phi}_1| < 1$).
+-   **Model** $\text{MA}(2)$ — `ARIMA(0,0,2) with zero mean`:
+    -   Oszacowane parametry: $\hat{\theta}_1 = 0,6080$ ($\text{s.e.} = 0,0753$), $\hat{\theta}_2 = 0,4248$ ($\text{s.e.} = 0,0695$), wariancja składnika losowego $\hat{\sigma}^2 = 0,005942$.
+    -   Równanie modelu: $$Y_t = \varepsilon_t + 0{,}6080\, \varepsilon_{t-1} + 0,4248\, \varepsilon_{t-2}, \quad \varepsilon_t \sim \text{WN}(0,\; 0,005942)$$
+    -   Kryteria informacyjne: $\text{AIC} = -350,02$, $\text{AICc} = -349{,}86$, $\text{BIC} = -340{,}89$ (log-wiarygodność: $178{,}01$).
+    -   Oba parametry średniej ruchomej są istotne statystycznie.
+
 ```{r}
+# Estymacja modelu AR(1) dla szeregu po przekształceniach (train_d1D1)
+mod_ar1 <- Arima(train_d1D1, order = c(1, 0, 0), include.mean = FALSE)
+summary(mod_ar1)
 
-
+# Estymacja modelu MA(2) dla szeregu po przekształceniach (train_d1D1)
+mod_ma2 <- Arima(train_d1D1, order = c(0, 0, 2), include.mean = FALSE)
+summary(mod_ma2)
 ```
+Wniosek: Zgodnie ze wskazaniami wykresów ACF i PACF lepiej dopasowany okazał się prostszy model $\text{AR}(1)$. Przy niemal identycznej log-wiarygodności i bardzo zbliżonych błędach na zbiorze treningowym ($\text{RMSE} \approx 0,0766$) wymaga on oszacowania tylko jednego parametru,zą warian osiąga nieco niżscję reszt oraz niższe (lepsze) wartości wszystkich kryteriów informacyjnych (AIC, AICc i BIC).\
 
 # 10
 
