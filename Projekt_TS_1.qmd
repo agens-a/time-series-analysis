@@ -32,11 +32,17 @@ library(dplyr)
 library(knitr)
 options(knitr.kable.NA = "-")
 ```
+
 {{< pagebreak >}}
 
 # 1 Przygotowanie i charakterystyka szeregu czasowego
 
+:::: {layout="[45, -5, 50]"}
+<div>
+
 Utworzono miesięczny szereg czasowy `szereg_ts` o częstotliwości równej 12. Szereg liczy łącznie 180 obserwacji i obejmuje okres od stycznia 2012 r. do grudnia 2026 r. — dokładnie 15 lat.
+
+</div>
 
 ```{r}
 #wczytanie danych z pliku CSV
@@ -63,9 +69,10 @@ info_szereg <- data.frame(
 knitr::kable(
   info_szereg,
   col.names = c("Parametr", "Wartość"),
-  caption = "Podstawowe informacje o szeregu czasowym"
+  caption = "Informacje o szeregu"
 )
 ```
+::::
 
 # 2 Podział na zbiór treningowy i testowy oraz statystyki opisowe
 
@@ -100,6 +107,7 @@ knitr::kable(
 ```
 
 Średnia i mediana są bardzo podobne, co wskazuje na symetryczny rozkład wartości wokół poziomu centralnego i brak silnej skośności.\
+Brak obserwacji nietypowych potwierdzono na wykresach w następnym punkcie.
 
 {{< pagebreak >}}
 
@@ -121,18 +129,21 @@ plot(train,
 acf(train, lag.max = 96,
     main = "Próbkowa funkcja autokorelacji (ACF) danych treningowych")
 par(mfrow = c(1, 1))
+```
 
+```{r}
+#| fig-height: 4.5
 # Wykres sezonowy (pakiet forecast)
 ggseasonplot(train, year.labels = TRUE, continuous = TRUE) +
   labs(title = "Wykres sezonowy danych treningowych",
        x = "Miesiąc", y = "Wartość") +
   theme_minimal()
-
 ```
 
 Na wykresie czasowym zbioru treningowego oraz na wykresach pudełkowych nie widać żadnych obserwacji nietypowych ani odstających — przebieg jest bardzo gładki i regularny, bez nagłych skoków czy załamań.
 
 ```{r}
+#| fig-height: 4.5
 #wykres pudełkowy według miesięcy
 boxplot(train ~ cycle(train),
         names = month.abb,
@@ -144,7 +155,12 @@ boxplot(train ~ cycle(train),
 
 # 4 Wygładzanie szeregu średnią ruchomą
 
+:::: {layout="[40, -4, 56]"}
+<div>
+
 Na wykresie widać, że obie średnie ruchome z 11 obserwacji skutecznie wygładzają wahania sezonowe i uwidaczniają rosnący trend szeregu. Oba filtry generują łącznie po 10 braków danych, różni się jednak ich położenie:
+
+</div>
 
 ```{r}
 #wygładzanie średnią ruchomą z 11 obserwacji (równe wagi 1/11)
@@ -163,11 +179,13 @@ knitr::kable(
   caption = "Liczba braków danych (NA) po wygładzeniu średnią ruchomą"
 )
 ```
+::::
 
 -   Filtr symetryczny (`sides = 2`, niebieska linia): wykorzystuje 5 obserwacji wcześniejszych, bieżącą oraz 5 obserwacji późniejszych względem wygładzanego punktu. Z tego powodu na początku i na końcu szeregu powstaje po 5 braków. Ze względu na korzystanie z przyszłych wartości filtr ten służy wyłącznie do opisu historycznego przebiegu, a nie do prognozowania.
 -   Filtr jednostronny (`sides = 1`, czerwona linia): wykorzystuje wyłącznie obserwację bieżącą oraz 10 obserwacji wcześniejszych, dzięki czemu wszystkie 10 braków występuje na początku szeregu, a wygładzenie sięga ostatniej obserwacji treningowej. Ponieważ przy rosnącym trendzie średnia opiera się tylko na niższych wartościach z przeszłości, krzywa ta jest przesunięta w prawo (opóźniona) i leży nieco poniżej filtra symetrycznego.
 
 ```{r}
+#| fig-height: 5
 #wykres obu wygładzeń
 plot(train,
      main = "Wygładzanie średnią ruchomą (k = 11, wagi 1/11)",
@@ -188,14 +206,24 @@ legend("topleft",
 
 Wybór rodzaju dekompozycji i decyzja o logarytmowaniu: Zastosowano klasyczną dekompozycję addytywną ($X_t = m_t + s_t + e_t$), ponieważ amplituda wahań sezonowych pozostaje stała w całym okresie 2012–2025 mimo wyraźnego trendu rosnącego. Z tego samego powodu nie logarytmowano danych — transformacja logarytmiczna jest potrzebna wtedy, gdy używamy modelu multiplikatywnego.\
 
+\vspace{-15pt}
+
 -   Trend: Wyodrębniona składowa trendu ma niemal idealnie liniowy, rosnący przebieg w całym badanym okresie (na obu brzegach występują braki `NA` wynikające z zastosowania w `decompose()` centrowanej średniej ruchomej).
+
+\vspace{-20pt}
+
+:::: {layout="[48, -4, 48]" layout-valign="center"}
+<div>
+
 -   Sezonowość: Składowa sezonowa oraz wykres słupkowy 12 efektów sezonowych potwierdzają silny i bardzo regularny cykl roczny. Najwyższe dodatnie efekty sezonowe występują w miesiącach zimowych (styczeń, luty, grudzień i marzec). Najgłębsze ujemne efekty przypadają na miesiące letnie i wczesnojesienne (sierpień, wrzesień i lipiec). W modelu addytywnym suma efektów sezonowych wynosi 0.
--   Składnik resztowy: Składnik losowy waha się wokół zera w bardzo wąskim przedziale (między ok. -0,6 a +0,4), co stanowi znikomy ułamek całkowitej skali danych. W końcówce okresu widać nieco większą amplitudę wahań reszt niż w latach wcześniejszych, jednak nie pojawiają się żadne gwałtowne wartości odstające.
+
+</div>
 
 ```{r}
+#| fig-width: 5
+#| fig-height: 4.5
 #dekompozycja klasyczna addytywna
 dek <- decompose(train, type = "additive")
-plot(dek)
 
 #wykres słupkowy 12 efektów sezonowych z dekompozycji
 efekty_sez <- dek$figure
@@ -203,6 +231,18 @@ names(efekty_sez) <- month.abb
 barplot(efekty_sez,
         main = "12 efektów sezonowych (dekompozycja addytywna)",
         xlab = "Miesiąc", ylab = "Efekt sezonowy", col = "steelblue")
+```
+::::
+
+\vspace{-15pt}
+
+-   Składnik resztowy: Składnik losowy waha się wokół zera w bardzo wąskim przedziale (między ok. -0,6 a +0,4), co stanowi znikomy ułamek całkowitej skali danych. W końcówce okresu widać nieco większą amplitudę wahań reszt niż w latach wcześniejszych, jednak nie pojawiają się żadne gwałtowne wartości odstające.
+
+\enlargethispage{2cm}
+
+```{r}
+#| fig-height: 4
+plot(dek)
 ```
 
 ```{r}
@@ -223,29 +263,22 @@ Dopasowano dwa deterministyczne modele trendu metodą najmniejszych kwadratów (
 #indeks czasu t oraz t^2
 t <- time(train)
 t2 <- t^2
+```
 
+```{r}
 #model trendu liniowego: m_t = beta_0 + beta_1 * t
 fit_lin <- lm(train ~ t)
 s_lin <- summary(fit_lin)
+```
 
-knitr::kable(
-  s_lin$coefficients,
-  digits = 4,
-  col.names = c("Oszacowanie", "Błąd std.", "Statystyka t", "Wartość p"),
-  caption = "Wyniki estymacji modelu trendu liniowego"
-)
-
+```{r}
 #model trendu kwadratowego: m_t = beta_0 + beta_1 * t + beta_2 * t^2
 fit_kwad <- lm(train ~ t + t2)
 s_kwad <- summary(fit_kwad)
+```
 
-knitr::kable(
-  s_kwad$coefficients,
-  digits = 4,
-  col.names = c("Oszacowanie", "Błąd std.", "Statystyka t", "Wartość p"),
-  caption = "Wyniki estymacji modelu trendu kwadratowego"
-)
-
+```{r}
+#| fig-height: 5
 #porównanie jakości dopasowania modeli (ANOVA)
 tab_anova <- as.data.frame(anova(fit_lin, fit_kwad))
 rownames(tab_anova) <- c("Trend liniowy", "Trend kwadratowy")
@@ -270,7 +303,23 @@ legend("topleft",
        col = c("gray40", "steelblue", "firebrick"),
        lty = c(1, 2, 1), lwd = c(1, 2, 2), bty = "n")
 
+knitr::kable(
+  s_lin$coefficients,
+  digits = 4,
+  col.names = c("Oszacowanie", "Błąd std.", "Statystyka t", "Wartość p"),
+  caption = "Wyniki estymacji modelu trendu liniowego"
+)
+
+knitr::kable(
+  s_kwad$coefficients,
+  digits = 4,
+  col.names = c("Oszacowanie", "Błąd std.", "Statystyka t", "Wartość p"),
+  caption = "Wyniki estymacji modelu trendu kwadratowego"
+)
+
 ```
+
+{{< pagebreak >}}
 
 -   Analiza reszt i ich ACF: Wykresy reszt dla modelu liniowego i kwadratowego są niemal identyczne i nie przypominają białego szumu. Na obu wykresach czasowych widoczne są bardzo silne, regularne wahania okresowe (oscylujące między ok. $-35$ a $+30$). Są one sezonowością roczną, która pozostała po usunięciu trendu. Potwierdzają to wykresy funkcji autokorelacji (ACF): przyjmują one kształt regularnej sinusoidy i dla większości opóźnień znacznie przekraczają pasmo ufności ($\pm 1.96/\sqrt{T}$). Silne maksima dodatnie (rzędu $0,8$–$0,9$) występują dla opóźnień 12, 24 i 36 miesięcy, natomiast głębokie minima ujemne (poniżej $-0,7$) dla opóźnień 6, 18 i 30 miesięcy.
 
@@ -350,11 +399,15 @@ par(mfrow = c(1, 1))
 
 ```
 
+{{< pagebreak >}}
+
 -   PACF po samym różnicowaniu sezonowym ($d = 0, D = 1$): Dla opóźnienia 1 miesiąca widoczny jest pojedynczy, bardzo silny słupek bliski jedności, co potwierdza brak pełnej stacjonarności i zasadność wykonania różnicowania zwykłego.
 -   PACF po różnicowaniu sezonowym i zwykłym ($d = 1, D = 1$): Funkcja wykazuje jeden wyraźny, dodatni słupek dla opóźnienia 1 miesiąca (ok. $0,6$), po którym następuje gwałtowne ucięcie — praktycznie wszystkie pozostałe opóźnienia leżą wewnątrz pasma ufności.\
 
+\vspace{-15pt}
+
 ```{r}
-#| fig-height: 8
+#| fig-height: 7.5
 par(mfrow = c(2, 1), mar = c(4.5, 4.1, 4.1, 1))
 pacf(train_D1, lag.max = 36, main = "PACF: po różnicowaniu sezonowym (d = 0, D = 1)")
 pacf(train_d1D1, lag.max = 36, main = "PACF: po różnicowaniu sezonowym i zwykłym (d = 1, D = 1)")
@@ -656,31 +709,44 @@ knitr::kable(
 
 ```
 
+\enlargethispage{2cm}
+\vspace*{-2cm}
+
 ```{r}
 #| fig-height: 7
+#| fig-align: center
+#| out-width: "80%"
 # reszty i ACF modeli z punktu 9
-par(mfrow = c(2, 2), mar = c(5.1, 4.1, 4.1, 2.1))
+par(mfrow = c(2, 2), mar = c(4.0, 4.1, 3.2, 1.5))
 plot(res_ar1, main = "Reszty — AR(1)", xlab = "Rok", ylab = "Reszta", col = "darkgreen")
 abline(h = 0, col = "firebrick", lty = 2)
-acf(res_ar1, lag.max = 24, main = "ACF reszt — AR(1)")
+acf(res_ar1, lag.max = 24, main = "")
+title(main = "ACF reszt — AR(1)")
 
 plot(res_ma2, main = "Reszty — MA(2)", xlab = "Rok", ylab = "Reszta", col = "darkgreen")
 abline(h = 0, col = "firebrick", lty = 2)
-acf(res_ma2, lag.max = 24, main = "ACF reszt — MA(2)")
+acf(res_ma2, lag.max = 24, main = "")
+title(main = "ACF reszt — MA(2)")
 par(mfrow = c(1, 1))
 ```
 
+\vspace{-15pt}
+
 ```{r}
 #| fig-height: 7
+#| fig-align: center
+#| out-width: "80%"
 # reszty i ACF modeli SARIMA bez pierwszych 13 obserwacji
-par(mfrow = c(2, 2), mar = c(5.1, 4.1, 4.1, 2.1))
+par(mfrow = c(2, 2), mar = c(4.0, 4.1, 3.2, 1.5))
 plot(res_s1_czysta, main = "Reszty — SARIMA1 (od 2013-02)", xlab = "Rok", ylab = "Reszta", col = "darkgreen")
 abline(h = 0, col = "firebrick", lty = 2)
-acf(res_s1_czysta, lag.max = 24, main = "ACF reszt — SARIMA1 (od 2013-02)")
+acf(res_s1_czysta, lag.max = 24, main = "")
+title(main = "ACF reszt — SARIMA1 (od 2013-02)")
 
 plot(res_s2_czysta, main = "Reszty — SARIMA2 (od 2013-02)", xlab = "Rok", ylab = "Reszta", col = "darkgreen")
 abline(h = 0, col = "firebrick", lty = 2)
-acf(res_s2_czysta, lag.max = 24, main = "ACF reszt — SARIMA2 (od 2013-02)")
+acf(res_s2_czysta, lag.max = 24, main = "")
+title(main = "ACF reszt — SARIMA2 (od 2013-02)")
 par(mfrow = c(1, 1))
 
 # test Ljunga-Boxa bez pierwszych 13 obserwacji (lag = 24)
@@ -701,6 +767,8 @@ knitr::kable(
   caption = "Wyniki testu Ljunga-Boxa po odcięciu pierwszych 13 obserwacji (lag = 24)"
 )
 ```
+
+\enlargethispage{2cm}
 
 Dla prostszego modelu `SARIMA(1,1,0)(0,1,0)[12]` pokazano jeszcze pełny szereg reszt, wykres kwantylowy Q-Q, wykres ACF kwadratów reszt (od lutego 2013) oraz test normalności Shapiro-Wilka przed i po odcięciu pierwszych 13 obserwacji.
 
@@ -908,10 +976,34 @@ Na wykresach obu modeli `SARIMA` prognozy niemal pokrywają się z danymi testow
 
 # 16 Błędy prognoz modelu preferowanego
 
+Dla preferowanego modelu `SARIMA(1,1,0)(0,1,0)[12]` wyznaczono wektor błędów prognoz dla horyzontu $h = 1, \dots, 12$ według wzoru:
+
+$$e_h = X_{T+h} - \widehat{X}_{T+h \vert T}$$
+
+gdzie $X_{T+h}$ oznacza rzeczywistą wartość ze zbioru testowego, a $\widehat{X}_{T+h \vert T}$ prognozę punktową wyznaczoną na podstawie danych do grudnia 2025 r. Wartość dodatnia ($e_h > 0$) oznacza niedoszacowanie, a ujemna ($e_h < 0$) przeszacowanie realizacji przez model.
+
 ```{r}
+# prognoza punktowa i wektor błędów modelu preferowanego (przed zaokrągleniem)
+fc_pref <- as.numeric(fc_sarima1$mean)
+y_test  <- as.numeric(test)
+e_pref  <- y_test - fc_pref
 
+tabela_bledow <- data.frame(
+  h = 1:h_test,
+  Miesiac = miesiace_test,
+  Rzeczywista = round(y_test, 2),
+  Prognoza = round(fc_pref, 2),
+  Blad = round(e_pref, 4)
+)
 
+knitr::kable(
+  tabela_bledow,
+  col.names = c("h", "Miesiąc", "Wartość rzeczywista", "Prognoza", "Błąd (e_h)"),
+  caption = "Wartości rzeczywiste, prognozy i błędy dla modelu SARIMA(1,1,0)(0,1,0)[12]"
+)
 ```
+
+Błędy prognoz są bardzo małe w stosunku do poziomu szeregu i mieszczą się w przedziale od `-0,1589` do `0,1205`. Największe odchylenie wystąpiło w październiku 2026 r.. W pierwszym kwartale model lekko niedoszacował dane rzeczywiste ($e_h > 0$), a od kwietnia do grudnia nieznacznie je przeszacował ($e_h < 0$).
 
 {{< pagebreak >}}
 
