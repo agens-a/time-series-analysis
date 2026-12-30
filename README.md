@@ -1,2 +1,2 @@
-# time-series-analysis
-Project in R
+# Analiza szeregu czasowego
+Projekt w R
