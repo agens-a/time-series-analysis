@@ -3,8 +3,8 @@ title: "Projekt zaliczeniowy – analiza szeregów czasowych"
 subtitle: "Zbiór danych nr 1"
 lang: pl
 author:
-  - "Anna Górecka ( )"
-  - "Mikołaj Kałajtan ( )"
+  - "Anna Górecka (300952)"
+  - "Mikołaj Kałajtan (300955)"
 editor: visual
 format:
   pdf:
@@ -38,11 +38,9 @@ options(knitr.kable.NA = "-")
 # 1 Przygotowanie i charakterystyka szeregu czasowego
 
 :::: {layout="[45, -5, 50]"}
-<div>
-
+::: {}
 Utworzono miesięczny szereg czasowy `szereg_ts` o częstotliwości równej 12. Szereg liczy łącznie 180 obserwacji i obejmuje okres od stycznia 2012 r. do grudnia 2026 r. — dokładnie 15 lat.
-
-</div>
+:::
 
 ```{r}
 #wczytanie danych z pliku CSV
@@ -88,8 +86,8 @@ train <- window(szereg_ts, end = time(szereg_ts)[T_len])
 test  <- window(szereg_ts, start = time(szereg_ts)[T_len + 1])
 ```
 
--   Zbiór treningowy: $T =$ `r length(train)` \| zakres od `r paste(start(train), collapse = "-")` do `r paste(end(train), collapse = "-")`
--   Zbiór testowy: $h =$ `r length(test)` \| zakres od `r paste(start(test), collapse = "-")` do `r paste(end(test), collapse = "-")`
+- Zbiór treningowy: $T =$ `r length(train)` \| zakres od `r paste(start(train), collapse = "-")` do `r paste(end(train), collapse = "-")`
+- Zbiór testowy: $h =$ `r length(test)` \| zakres od `r paste(start(test), collapse = "-")` do `r paste(end(test), collapse = "-")`
 
 Podstawowe statystyki opisowe dla zbioru treningowego wynoszą:
 
@@ -115,10 +113,10 @@ Brak obserwacji nietypowych potwierdzono na wykresach w następnym punkcie.
 
 Na podstawie wykresów można sformułować następujące wnioski:
 
--   Trend: Na wykresie czasowym wyraźnie widać silny trend rosnący. Z roku na rok wartości szeregu systematycznie przesuwają się w górę w stałym tempie, a na wykresie sezonowym krzywe odpowiadające kolejnym latom (2012–2025) układają się równolegle jedna nad drugą.
--   Sezonowość: Szereg charakteryzuje się bardzo silną, regularną sezonowością roczną. W każdym analizowanym roku lokalne minimum przypada w sierpniu, a maksimum w grudniu i styczniu (taki sam schemat potwierdzają wykresy pudełkowe według miesięcy).
--   Zmiany skali wahań (wariancja): Amplituda wahań sezonowych pozostaje stała w czasie (niezależna od rosnącego poziomu szeregu) — różnica między szczytem zimowym a dołkiem letnim jest w 2025 r. taka sama jak w 2012 r. (wysokość pudełek na wykresie pudełkowym również jest zbliżona dla wszystkich miesięcy). Wskazuje to na addytywny charakter składowych.
--   Funkcja autokorelacji (ACF): Wartości próbkowej ACF są początkowo dodatnie i wygasają bardzo powoli, pozostając poza pasem ufności ($\pm 1.96/\sqrt{T}$) aż do okolic opóźnienia ok. 3 roku. Następnie autokorelacja przechodzi w okolice zera, a dla większych opóźnień (powyżej ok. 5 roku) przyjmuje coraz silniejsze wartości ujemne. Wynika to bezpośrednio z obecności silnego trendu rosnącego: przy obliczaniu ACF porównywane są odchylenia od jednej średniej ogólnej dla całego okresu. Dla małych opóźnień zestawiane są okresy leżące po tej samej stronie średniej (stąd korelacja dodatnia), natomiast dla dużych opóźnień porównywane są niskie wartości z początku okresu (poniżej średniej) z wysokimi wartościami z końca okresu (powyżej średniej), co daje korelację ujemną. Na całej długości wykresu utrzymuje się wyraźna falowość z cyklem rocznym, co potwierdza niestacjonarność szeregu.
+- Trend: Na wykresie czasowym wyraźnie widać silny trend rosnący. Z roku na rok wartości szeregu systematycznie przesuwają się w górę w stałym tempie, a na wykresie sezonowym krzywe odpowiadające kolejnym latom (2012–2025) układają się równolegle jedna nad drugą.
+- Sezonowość: Szereg charakteryzuje się bardzo silną, regularną sezonowością roczną. W każdym analizowanym roku lokalne minimum przypada w sierpniu, a maksimum w grudniu i styczniu (taki sam schemat potwierdzają wykresy pudełkowe według miesięcy).
+- Zmiany skali wahań (wariancja): Amplituda wahań sezonowych pozostaje stała w czasie (niezależna od rosnącego poziomu szeregu) — różnica między szczytem zimowym a dołkiem letnim jest w 2025 r. taka sama jak w 2012 r. (wysokość pudełek na wykresie pudełkowym również jest zbliżona dla wszystkich miesięcy). Wskazuje to na addytywny charakter składowych.
+- Funkcja autokorelacji (ACF): Wartości próbkowej ACF są początkowo dodatnie i wygasają bardzo powoli, pozostając poza pasem ufności ($\pm 1.96/\sqrt{T}$) aż do okolic opóźnienia ok. 3 roku. Następnie autokorelacja przechodzi w okolice zera, a dla większych opóźnień (powyżej ok. 5 roku) przyjmuje coraz silniejsze wartości ujemne. Wynika to bezpośrednio z obecności silnego trendu rosnącego: przy obliczaniu ACF porównywane są odchylenia od jednej średniej ogólnej dla całego okresu. Dla małych opóźnień zestawiane są okresy leżące po tej samej stronie średniej (stąd korelacja dodatnia), natomiast dla dużych opóźnień porównywane są niskie wartości z początku okresu (poniżej średniej) z wysokimi wartościami z końca okresu (powyżej średniej), co daje korelację ujemną. Na całej długości wykresu utrzymuje się wyraźna falowość z cyklem rocznym, co potwierdza niestacjonarność szeregu.
 
 ```{r}
 #| fig-height: 7
@@ -156,11 +154,9 @@ boxplot(train ~ cycle(train),
 # 4 Wygładzanie szeregu średnią ruchomą
 
 :::: {layout="[40, -4, 56]"}
-<div>
-
+::: {}
 Na wykresie widać, że obie średnie ruchome z 11 obserwacji skutecznie wygładzają wahania sezonowe i uwidaczniają rosnący trend szeregu. Oba filtry generują łącznie po 10 braków danych, różni się jednak ich położenie:
-
-</div>
+:::
 
 ```{r}
 #wygładzanie średnią ruchomą z 11 obserwacji (równe wagi 1/11)
@@ -181,8 +177,8 @@ knitr::kable(
 ```
 ::::
 
--   Filtr symetryczny (`sides = 2`, niebieska linia): wykorzystuje 5 obserwacji wcześniejszych, bieżącą oraz 5 obserwacji późniejszych względem wygładzanego punktu. Z tego powodu na początku i na końcu szeregu powstaje po 5 braków. Ze względu na korzystanie z przyszłych wartości filtr ten służy wyłącznie do opisu historycznego przebiegu, a nie do prognozowania.
--   Filtr jednostronny (`sides = 1`, czerwona linia): wykorzystuje wyłącznie obserwację bieżącą oraz 10 obserwacji wcześniejszych, dzięki czemu wszystkie 10 braków występuje na początku szeregu, a wygładzenie sięga ostatniej obserwacji treningowej. Ponieważ przy rosnącym trendzie średnia opiera się tylko na niższych wartościach z przeszłości, krzywa ta jest przesunięta w prawo (opóźniona) i leży nieco poniżej filtra symetrycznego.
+- Filtr symetryczny (`sides = 2`, niebieska linia): wykorzystuje 5 obserwacji wcześniejszych, bieżącą oraz 5 obserwacji późniejszych względem wygładzanego punktu. Z tego powodu na początku i na końcu szeregu powstaje po 5 braków. Ze względu na korzystanie z przyszłych wartości filtr ten służy wyłącznie do opisu historycznego przebiegu, a nie do prognozowania.
+- Filtr jednostronny (`sides = 1`, czerwona linia): wykorzystuje wyłącznie obserwację bieżącą oraz 10 obserwacji wcześniejszych, dzięki czemu wszystkie 10 braków występuje na początku szeregu, a wygładzenie sięga ostatniej obserwacji treningowej. Ponieważ przy rosnącym trendzie średnia opiera się tylko na niższych wartościach z przeszłości, krzywa ta jest przesunięta w prawo (opóźniona) i leży nieco poniżej filtra symetrycznego.
 
 ```{r}
 #| fig-height: 5
@@ -208,16 +204,14 @@ Wybór rodzaju dekompozycji i decyzja o logarytmowaniu: Zastosowano klasyczną d
 
 \vspace{-15pt}
 
--   Trend: Wyodrębniona składowa trendu ma niemal idealnie liniowy, rosnący przebieg w całym badanym okresie (na obu brzegach występują braki `NA` wynikające z zastosowania w `decompose()` centrowanej średniej ruchomej).
+- Trend: Wyodrębniona składowa trendu ma niemal idealnie liniowy, rosnący przebieg w całym badanym okresie (na obu brzegach występują braki `NA` wynikające z zastosowania w `decompose()` centrowanej średniej ruchomej).
 
 \vspace{-20pt}
 
 :::: {layout="[48, -4, 48]" layout-valign="center"}
-<div>
-
--   Sezonowość: Składowa sezonowa oraz wykres słupkowy 12 efektów sezonowych potwierdzają silny i bardzo regularny cykl roczny. Najwyższe dodatnie efekty sezonowe występują w miesiącach zimowych (styczeń, luty, grudzień i marzec). Najgłębsze ujemne efekty przypadają na miesiące letnie i wczesnojesienne (sierpień, wrzesień i lipiec). W modelu addytywnym suma efektów sezonowych wynosi 0.
-
-</div>
+::: {}
+- Sezonowość: Składowa sezonowa oraz wykres słupkowy 12 efektów sezonowych potwierdzają silny i bardzo regularny cykl roczny. Najwyższe dodatnie efekty sezonowe występują w miesiącach zimowych (styczeń, luty, grudzień i marzec). Najgłębsze ujemne efekty przypadają na miesiące letnie i wczesnojesienne (sierpień, wrzesień i lipiec). W modelu addytywnym suma efektów sezonowych wynosi 0.
+:::
 
 ```{r}
 #| fig-width: 5
@@ -236,7 +230,7 @@ barplot(efekty_sez,
 
 \vspace{-15pt}
 
--   Składnik resztowy: Składnik losowy waha się wokół zera w bardzo wąskim przedziale (między ok. -0,6 a +0,4), co stanowi znikomy ułamek całkowitej skali danych. W końcówce okresu widać nieco większą amplitudę wahań reszt niż w latach wcześniejszych, jednak nie pojawiają się żadne gwałtowne wartości odstające.
+- Składnik resztowy: Składnik losowy waha się wokół zera w bardzo wąskim przedziale (między ok. -0,6 a +0,4), co stanowi znikomy ułamek całkowitej skali danych. W końcówce okresu widać nieco większą amplitudę wahań reszt niż w latach wcześniejszych, jednak nie pojawiają się żadne gwałtowne wartości odstające.
 
 \enlargethispage{2cm}
 
@@ -257,7 +251,7 @@ round(efekty_sez, 2)
 
 Dopasowano dwa deterministyczne modele trendu metodą najmniejszych kwadratów (`lm()`): liniowy oraz kwadratowy.
 
--   Porównanie trendów: Na wykresie obie dopasowane krzywe niemal idealnie się pokrywają, bardzo dobrze oddając ogólny, rosnący kierunek zmian szeregu. Model kwadratowy wyjaśnia ok. 78,2% zmienności danych ($R^2 = 0,7816$, skorygowany $R^2 = 0,7789$), przy wysokim błędzie standardowym reszt równym $22,02$ (reszty mieszczą się w przedziale od $-35,55$ do $29,71$). Test ANOVA porównujący oba modele wykazał, że dodanie składnika kwadratowego $t^2$ zmniejsza sumę kwadratów reszt z $80\,190$ do $79\,995$ ($F = 0,4024$, $p = 0,5267$). Ponieważ $p > 0,05$, składnik kwadratowy jest nieistotny statystycznie. Zatem wystarczy prostszy trend liniowy.
+- Porównanie trendów: Na wykresie obie dopasowane krzywe niemal idealnie się pokrywają, bardzo dobrze oddając ogólny, rosnący kierunek zmian szeregu. Model kwadratowy wyjaśnia ok. 78,2% zmienności danych ($R^2 = 0,7816$, skorygowany $R^2 = 0,7789$), przy wysokim błędzie standardowym reszt równym $22,02$ (reszty mieszczą się w przedziale od $-35,55$ do $29,71$). Test ANOVA porównujący oba modele wykazał, że dodanie składnika kwadratowego $t^2$ zmniejsza sumę kwadratów reszt z $80\,190$ do $79\,995$ ($F = 0,4024$, $p = 0,5267$). Ponieważ $p > 0,05$, składnik kwadratowy jest nieistotny statystycznie. Zatem wystarczy prostszy trend liniowy.
 
 ```{r}
 #indeks czasu t oraz t^2
@@ -321,7 +315,7 @@ knitr::kable(
 
 {{< pagebreak >}}
 
--   Analiza reszt i ich ACF: Wykresy reszt dla modelu liniowego i kwadratowego są niemal identyczne i nie przypominają białego szumu. Na obu wykresach czasowych widoczne są bardzo silne, regularne wahania okresowe (oscylujące między ok. $-35$ a $+30$). Są one sezonowością roczną, która pozostała po usunięciu trendu. Potwierdzają to wykresy funkcji autokorelacji (ACF): przyjmują one kształt regularnej sinusoidy i dla większości opóźnień znacznie przekraczają pasmo ufności ($\pm 1.96/\sqrt{T}$). Silne maksima dodatnie (rzędu $0,8$–$0,9$) występują dla opóźnień 12, 24 i 36 miesięcy, natomiast głębokie minima ujemne (poniżej $-0,7$) dla opóźnień 6, 18 i 30 miesięcy.
+- Analiza reszt i ich ACF: Wykresy reszt dla modelu liniowego i kwadratowego są niemal identyczne i nie przypominają białego szumu. Na obu wykresach czasowych widoczne są bardzo silne, regularne wahania okresowe (oscylujące między ok. $-35$ a $+30$). Są one sezonowością roczną, która pozostała po usunięciu trendu. Potwierdzają to wykresy funkcji autokorelacji (ACF): przyjmują one kształt regularnej sinusoidy i dla większości opóźnień znacznie przekraczają pasmo ufności ($\pm 1.96/\sqrt{T}$). Silne maksima dodatnie (rzędu $0,8$–$0,9$) występują dla opóźnień 12, 24 i 36 miesięcy, natomiast głębokie minima ujemne (poniżej $-0,7$) dla opóźnień 6, 18 i 30 miesięcy.
 
 ```{r}
 #| fig-height: 7
@@ -352,9 +346,9 @@ Wniosek: Same deterministyczne modele trendu (zarówno liniowy, jak i kwadratowy
 
 Stacjonarny model ARMA nie jest rozsądnym przybliżeniem surowych danych treningowych. Słaba stacjonarność wymaga stałej w czasie wartości oczekiwanej, stałej wariancji oraz funkcji autokowariancji zależnej wyłącznie od opóźnienia — badany szereg nie spełnia tych warunków:
 
--   Wykres i zmiany średniej: Na wykresie czasowym (z punktu 3) oraz na wykresie trendu (z punktu 5 i 6) widać wyraźny, niemal liniowy trend rosnący. Poziom szeregu systematycznie przesuwa się w górę w całym okresie 2012–2025, więc średnia nie jest stała w czasie. Dodatkowo w każdym roku powtarza się silny, okresowy cykl sezonowy.
--   Zmiany skali wahań (wariancji): Amplituda wahań sezonowych pozostaje stabilna w całym badanym okresie — nie rośnie wraz z poziomem szeregu. Potwierdza to stałą skalę zmienności (addytywny charakter danych).
--   Zachowanie ACF: Dla szeregu stacjonarnego próbkowa funkcja autokorelacji powinna szybko wygasać do zera (lub urywać się po kilku opóźnieniach). W przypadku analizowanych danych ACF pozostaje silnie dodatnia i wygasa bardzo powoli (przechodząc w okolice zera dopiero po ok. 3 latach), a dla większych opóźnień (powyżej ok. 5 lat) przyjmuje coraz silniejsze wartości ujemne. Na całej długości wykresu utrzymuje się również wyraźna falowość roczna.\
+- Wykres i zmiany średniej: Na wykresie czasowym (z punktu 3) oraz na wykresie trendu (z punktu 5 i 6) widać wyraźny, niemal liniowy trend rosnący. Poziom szeregu systematycznie przesuwa się w górę w całym okresie 2012–2025, więc średnia nie jest stała w czasie. Dodatkowo w każdym roku powtarza się silny, okresowy cykl sezonowy.
+- Zmiany skali wahań (wariancji): Amplituda wahań sezonowych pozostaje stabilna w całym badanym okresie — nie rośnie wraz z poziomem szeregu. Potwierdza to stałą skalę zmienności (addytywny charakter danych).
+- Zachowanie ACF: Dla szeregu stacjonarnego próbkowa funkcja autokorelacji powinna szybko wygasać do zera (lub urywać się po kilku opóźnieniach). W przypadku analizowanych danych ACF pozostaje silnie dodatnia i wygasa bardzo powoli (przechodząc w okolice zera dopiero po ok. 3 latach), a dla większych opóźnień (powyżej ok. 5 lat) przyjmuje coraz silniejsze wartości ujemne. Na całej długości wykresu utrzymuje się również wyraźna falowość roczna.\
 
 Wniosek: Wykresy i ACF w tym przypadku jednoznacznie wskazują na niestacjonarność szeregu wynikającą z trendu i sezonowości. Przed zastosowaniem modeli z klasy ARMA dane należy przekształcić za pomocą różnicowania.
 
@@ -364,9 +358,9 @@ Wniosek: Wykresy i ACF w tym przypadku jednoznacznie wskazują na niestacjonarno
 
 Na podstawie wcześniejszej analizy nie zastosowano logarytmowania, ponieważ szereg ma układ addytywny i nie wymaga stabilizacji wariancji. Aby uzyskać stacjonarność, konieczne było natomiast różnicowanie.
 
--   Brak samego różnicowania zwykłego ($d = 1, D = 0$): Zrezygnowano z poprzestania na samym różnicowaniu zwykłym ($\nabla X_t = X_t - X_{t-1}$), ponieważ usuwa ono wyłącznie trend, pozostawiając silną sezonowość roczną. Zestawianie ze sobą sąsiednich miesięcy (np. grudnia z listopadem czy sierpnia z lipcem) sprawiłoby, że w szeregu oraz na wykresie ACF nadal utrzymywałaby się regularna fala o okresie 12 miesięcy.
--   Różnicowanie sezonowe ($d = 0, D = 1$): Zastosowanie samego różnicowania sezonowego ($\nabla_{12} X_t = X_t - X_{t-12}$) skutecznie wyeliminowało roczne wahania sezonowe (zniknęła falowość na wykresie czasowym i w ACF). Szereg nie osiągnął jednak jeszcze stacjonarności — jego wartości nie wahają się stabilnie wokół stałej średniej (ok. 10,4), lecz powoli dryfują i wykazują tendencję spadkową (od 11,5 we wrześniu 2015 r. do 8,4 w grudniu 2025 r.). Potwierdza to wolne wygasanie ACF, która pozostaje poza pasmem ufności aż do opóźnienia ok. 1,7 roku.
--   Różnicowanie sezonowe i zwykłe ($d = 1, D = 1$): Dopiero dołożenie różnicowania zwykłego do szeregu po różnicowaniu sezonowym: $$Y_t = \nabla \nabla_{12} X_t = (1 - B)(1 - B^{12}) X_t = (X_t - X_{t-12}) - (X_{t-1} - X_{t-13})$$ pozwoliło uzyskać szereg o cechach stacjonarności. Na wykresie czasowym wartości wahają się wokół zera w wąskim przedziale (od ok. $-0,25$ do $+0,25$), bez widocznego trendu i sezonowości. W tym przypadku próbkowa ACF wygasa bardzo szybko — wyraźnie poza pasmo ufności wystają jedynie pierwsze dwa opóźnienia, trzecie leży na samej granicy pasma, a wszystkie kolejne (w tym opóźnienia sezonowe: 1, 2 i 3 lata) mieszczą się wewnątrz pasma ufności.
+- Brak samego różnicowania zwykłego ($d = 1, D = 0$): Zrezygnowano z poprzestania na samym różnicowaniu zwykłym ($\nabla X_t = X_t - X_{t-1}$), ponieważ usuwa ono wyłącznie trend, pozostawiając silną sezonowość roczną. Zestawianie ze sobą sąsiednich miesięcy (np. grudnia z listopadem czy sierpnia z lipcem) sprawiłoby, że w szeregu oraz na wykresie ACF nadal utrzymywałaby się regularna fala o okresie 12 miesięcy.
+- Różnicowanie sezonowe ($d = 0, D = 1$): Zastosowanie samego różnicowania sezonowego ($\nabla_{12} X_t = X_t - X_{t-12}$) skutecznie wyeliminowało roczne wahania sezonowe (zniknęła falowość na wykresie czasowym i w ACF). Szereg nie osiągnął jednak jeszcze stacjonarności — jego wartości nie wahają się stabilnie wokół stałej średniej (ok. 10,4), lecz powoli dryfują i wykazują tendencję spadkową (od 11,5 we wrześniu 2015 r. do 8,4 w grudniu 2025 r.). Potwierdza to wolne wygasanie ACF, która pozostaje poza pasmem ufności aż do opóźnienia ok. 1,7 roku.
+- Różnicowanie sezonowe i zwykłe ($d = 1, D = 1$): Dopiero dołożenie różnicowania zwykłego do szeregu po różnicowaniu sezonowym: $$Y_t = \nabla \nabla_{12} X_t = (1 - B)(1 - B^{12}) X_t = (X_t - X_{t-12}) - (X_{t-1} - X_{t-13})$$ pozwoliło uzyskać szereg o cechach stacjonarności. Na wykresie czasowym wartości wahają się wokół zera w wąskim przedziale (od ok. $-0,25$ do $+0,25$), bez widocznego trendu i sezonowości. W tym przypadku próbkowa ACF wygasa bardzo szybko — wyraźnie poza pasmo ufności wystają jedynie pierwsze dwa opóźnienia, trzecie leży na samej granicy pasma, a wszystkie kolejne (w tym opóźnienia sezonowe: 1, 2 i 3 lata) mieszczą się wewnątrz pasma ufności.
 
 ```{r}
 #| fig-height: 9.5
@@ -401,8 +395,8 @@ par(mfrow = c(1, 1))
 
 {{< pagebreak >}}
 
--   PACF po samym różnicowaniu sezonowym ($d = 0, D = 1$): Dla opóźnienia 1 miesiąca widoczny jest pojedynczy, bardzo silny słupek bliski jedności, co potwierdza brak pełnej stacjonarności i zasadność wykonania różnicowania zwykłego.
--   PACF po różnicowaniu sezonowym i zwykłym ($d = 1, D = 1$): Funkcja wykazuje jeden wyraźny, dodatni słupek dla opóźnienia 1 miesiąca (ok. $0,6$), po którym następuje gwałtowne ucięcie — praktycznie wszystkie pozostałe opóźnienia leżą wewnątrz pasma ufności.\
+- PACF po samym różnicowaniu sezonowym ($d = 0, D = 1$): Dla opóźnienia 1 miesiąca widoczny jest pojedynczy, bardzo silny słupek bliski jedności, co potwierdza brak pełnej stacjonarności i zasadność wykonania różnicowania zwykłego.
+- PACF po różnicowaniu sezonowym i zwykłym ($d = 1, D = 1$): Funkcja wykazuje jeden wyraźny, dodatni słupek dla opóźnienia 1 miesiąca (ok. $0,6$), po którym następuje gwałtowne ucięcie — praktycznie wszystkie pozostałe opóźnienia leżą wewnątrz pasma ufności.\
 
 \vspace{-15pt}
 
@@ -429,21 +423,21 @@ ndiffs(train_D1)  # sprawdza zalecane d (zwykłe)
 
 Na podstawie wykresów ACF i PACF szeregu po różnicowaniu sezonowym i zwykłym ($Y_t = \nabla \nabla_{12} X_t$, obiekt `train_d1D1`) zaproponowano dwa modele bez wyrazu wolnego (`include.mean = FALSE`, ponieważ przekształcony szereg waha się wokół zera):
 
--   Model $\text{AR}(1)$: wybrany ze względu na klasyczny wzorzec widoczny na wykresach — PACF ma jeden wyraźny słupek dla opóźnienia 1, po którym następuje gwałtowne ucięcie, a ACF wygasa szybko i wykładniczo.
--   Model $\text{MA}(2)$: rozważony jako alternatywa przy założeniu, że próbkowa ACF urywa się po dwóch pierwszych wyraźnie istotnych opóźnieniach (trzecie leży na samej granicy pasma ufności).
+- Model $\text{AR}(1)$: wybrany ze względu na klasyczny wzorzec widoczny na wykresach — PACF ma jeden wyraźny słupek dla opóźnienia 1, po którym następuje gwałtowne ucięcie, a ACF wygasa szybko i wykładniczo.
+- Model $\text{MA}(2)$: rozważony jako alternatywa przy założeniu, że próbkowa ACF urywa się po dwóch pierwszych wyraźnie istotnych opóźnieniach (trzecie leży na samej granicy pasma ufności).
 
 Modele oszacowano funkcją `Arima()` metodą największej wiarygodności (`method = "ML"`), przyjmując standardową dla R konwencję ze znakiem plus przy składnikach średniej ruchomej ($\varepsilon_t$ oznacza biały szum o średniej 0 i wariancji $\hat{\sigma}^2$). W obu przypadkach optymalizacja osiągnęła pełną zbieżność (`code = 0`):
 
--   Model $\text{AR}(1)$ — `ARIMA(1,0,0) with zero mean`:
-    -   Oszacowane parametry: $\hat{\phi}_1 = 0,6472$ (błąd standardowy $\text{s.e.} = 0,0630$), wariancja składnika losowego $\hat{\sigma}^2 = 0,005908$.
-    -   Równanie modelu: $$Y_t = 0{,}6472\, Y_{t-1} + \varepsilon_t, \quad \varepsilon_t \sim \text{WN}(0,\; 0{,}005908)$$
-    -   Kryteria informacyjne: $\text{AIC} = -351,98$, $\text{AICc} = -351,90$, $\text{BIC} = -345,89$ (log-wiarygodność: $177,99$).
-    -   Parametr $\hat{\phi}_1$ jest wyraźnie istotny statystycznie i spełnia warunek stacjonarności ($|\hat{\phi}_1| < 1$).
--   Model $\text{MA}(2)$ — `ARIMA(0,0,2) with zero mean`:
-    -   Oszacowane parametry: $\hat{\theta}_1 = 0,6080$ ($\text{s.e.} = 0,0753$), $\hat{\theta}_2 = 0,4248$ ($\text{s.e.} = 0,0695$), wariancja składnika losowego $\hat{\sigma}^2 = 0,005942$.
-    -   Równanie modelu: $$Y_t = \varepsilon_t + 0{,}6080\, \varepsilon_{t-1} + 0,4248\, \varepsilon_{t-2}, \quad \varepsilon_t \sim \text{WN}(0,\; 0,005942)$$
-    -   Kryteria informacyjne: $\text{AIC} = -350,02$, $\text{AICc} = -349,86$, $\text{BIC} = -340,89$ (log-wiarygodność: $178,01$).
-    -   Oba parametry średniej ruchomej są istotne statystycznie. Spełniony jest również warunek odwracalności: pierwiastki wielomianu charakterystycznego $\Theta(z) = 1 + \hat{\theta}_1 z + \hat{\theta}_2 z^2$ są zespolone sprzężone i mają moduł ok. $1,53 > 1$ (leżą poza kołem jednostkowym).
+- Model $\text{AR}(1)$ — `ARIMA(1,0,0) with zero mean`:
+  - Oszacowane parametry: $\hat{\phi}_1 = 0,6472$ (błąd standardowy $\text{s.e.} = 0,0630$), wariancja składnika losowego $\hat{\sigma}^2 = 0,005908$.
+  - Równanie modelu: $$Y_t = 0{,}6472\, Y_{t-1} + \varepsilon_t, \quad \varepsilon_t \sim \text{WN}(0,\; 0{,}005908)$$
+  - Kryteria informacyjne: $\text{AIC} = -351,98$, $\text{AICc} = -351,90$, $\text{BIC} = -345,89$ (log-wiarygodność: $177,99$).
+  - Parametr $\hat{\phi}_1$ jest wyraźnie istotny statystycznie i spełnia warunek stacjonarności ($|\hat{\phi}_1| < 1$).
+- Model $\text{MA}(2)$ — `ARIMA(0,0,2) with zero mean`:
+  - Oszacowane parametry: $\hat{\theta}_1 = 0,6080$ ($\text{s.e.} = 0,0753$), $\hat{\theta}_2 = 0,4248$ ($\text{s.e.} = 0,0695$), wariancja składnika losowego $\hat{\sigma}^2 = 0,005942$.
+  - Równanie modelu: $$Y_t = \varepsilon_t + 0{,}6080\, \varepsilon_{t-1} + 0,4248\, \varepsilon_{t-2}, \quad \varepsilon_t \sim \text{WN}(0,\; 0,005942)$$
+  - Kryteria informacyjne: $\text{AIC} = -350,02$, $\text{AICc} = -349,86$, $\text{BIC} = -340,89$ (log-wiarygodność: $178,01$).
+  - Oba parametry średniej ruchomej są istotne statystycznie. Spełniony jest również warunek odwracalności: pierwiastki wielomianu charakterystycznego $\Theta(z) = 1 + \hat{\theta}_1 z + \hat{\theta}_2 z^2$ są zespolone sprzężone i mają moduł ok. $1,53 > 1$ (leżą poza kołem jednostkowym).
 
 ```{r}
 # Estymacja modeli AR(1) i MA(2) dla szeregu po przekształceniach (train_d1D1)
@@ -500,17 +494,17 @@ Wniosek: Zgodnie ze wskazaniami wykresów ACF i PACF lepiej dopasowany okazał s
 
 Do danych przed różnicowaniem (`train`, $T = 168$, $s = 12$) dopasowano dwa główne modele z różnicowaniem zwykłym ($d = 1$) oraz sezonowym ($D = 1$), odpowiadające modelom z punktu 9. Dodatkowo wykonano weryfikację funkcją `auto.arima()`. Oba główne modele oszacowano tą samą metodą największej wiarygodności (`method = "ML"`), co zapewnia ich porównywalność w kolejnych punktach (liczba obserwacji efektywnych po różnicowaniu: $155$).
 
--   Model $\text{SARIMA}(1,1,0)(0,1,0)_{12}$ (odpowiednik $\text{AR}(1)$ z punktu 9):
-    -   Metoda estymacji: `ML`, kod zbieżności: `0` (pełna zbieżność optymalizacji).
-    -   Oszacowanie parametru: $\hat{\phi}_1 = 0{,}6508$ ($\text{s.e.} = 0{,}0631$), wariancja reszt z wyniku `Arima()`: $\hat{\sigma}^2 = 0{,}04158$.
-    -   Równanie modelu (dla $Y_t = (1 - B)(1 - B^{12})X_t$): $$(1 - 0{,}6508\,B)\, Y_t = \varepsilon_t$$
-    -   Parametr $\hat{\phi}_1$ jest istotny statystycznie i spełnia warunek stacjonarności części AR ($\vert{}\hat{\phi}_1\vert{} < 1$).
--   Model $\text{SARIMA}(0,1,2)(0,1,0)_{12}$ (odpowiednik $\text{MA}(2)$ z punktu 9):
-    -   Metoda estymacji: `ML`, kod zbieżności: `0` (pełna zbieżność optymalizacji).
-    -   Oszacowania parametrów: $\hat{\theta}_1 = 0,6085$ ($\text{s.e.} = 0,0752$), $\hat{\theta}_2 = 0,4258$ ($\text{s.e.} = 0,0695$), wariancja reszt z wyniku `Arima()`: $\hat{\sigma}^2 = 0,04186$.
-    -   Równanie modelu (konwencja R ze znakiem plus przy składnikach MA): $$Y_t = (1 + 0,6085\,B + 0,4258\,B^2)\, \varepsilon_t$$
-    -   Oba parametry średniej ruchomej są istotne statystycznie.
--   Weryfikacja funkcją `auto.arima()`: Procedura `auto.arima(train, seasonal = TRUE, stepwise = FALSE, approximation = FALSE)` (domyślna metoda `CSS-ML`, kod zbieżności: `0`) również wskazała model $\text{SARIMA}(1,1,0)(0,1,0)_{12}$ z takim samym oszacowaniem $\hat{\phi}_1 = 0,6508$ ($\text{s.e.} = 0,0631$).
+- Model $\text{SARIMA}(1,1,0)(0,1,0)_{12}$ (odpowiednik $\text{AR}(1)$ z punktu 9):
+  - Metoda estymacji: `ML`, kod zbieżności: `0` (pełna zbieżność optymalizacji).
+  - Oszacowanie parametru: $\hat{\phi}_1 = 0{,}6508$ ($\text{s.e.} = 0{,}0631$), wariancja reszt z wyniku `Arima()`: $\hat{\sigma}^2 = 0{,}04158$.
+  - Równanie modelu (dla $Y_t = (1 - B)(1 - B^{12})X_t$): $$(1 - 0{,}6508\,B)\, Y_t = \varepsilon_t$$
+  - Parametr $\hat{\phi}_1$ jest istotny statystycznie i spełnia warunek stacjonarności części AR ($\vert{}\hat{\phi}_1\vert{} < 1$).
+- Model $\text{SARIMA}(0,1,2)(0,1,0)_{12}$ (odpowiednik $\text{MA}(2)$ z punktu 9):
+  - Metoda estymacji: `ML`, kod zbieżności: `0` (pełna zbieżność optymalizacji).
+  - Oszacowania parametrów: $\hat{\theta}_1 = 0,6085$ ($\text{s.e.} = 0,0752$), $\hat{\theta}_2 = 0,4258$ ($\text{s.e.} = 0,0695$), wariancja reszt z wyniku `Arima()`: $\hat{\sigma}^2 = 0,04186$.
+  - Równanie modelu (konwencja R ze znakiem plus przy składnikach MA): $$Y_t = (1 + 0,6085\,B + 0,4258\,B^2)\, \varepsilon_t$$
+  - Oba parametry średniej ruchomej są istotne statystycznie.
+- Weryfikacja funkcją `auto.arima()`: Procedura `auto.arima(train, seasonal = TRUE, stepwise = FALSE, approximation = FALSE)` (domyślna metoda `CSS-ML`, kod zbieżności: `0`) również wskazała model $\text{SARIMA}(1,1,0)(0,1,0)_{12}$ z takim samym oszacowaniem $\hat{\phi}_1 = 0,6508$ ($\text{s.e.} = 0,0631$).
 
 ```{r}
 # Estymacja modeli SARIMA
@@ -593,8 +587,8 @@ W tabeli zestawiono kryteria informacyjne AIC, AICc i BIC dla obu głównych mod
 
 W funkcji `Arima()` kryteria dla modeli bez wyrazu wolnego uwzględniają wszystkie parametry AR/MA oraz wariancję reszt $\sigma^2$, czyli $k = p + q + P + Q + 1$:
 
--   Model 1 (`SARIMA(1,1,0)(0,1,0)[12]`): $k = 2$ (parametr $\phi_1$ i $\sigma^2$).
--   Model 2 (`SARIMA(0,1,2)(0,1,0)[12]`): $k = 3$ (parametry $\theta_1, \theta_2$ i $\sigma^2$).
+- Model 1 (`SARIMA(1,1,0)(0,1,0)[12]`): $k = 2$ (parametr $\phi_1$ i $\sigma^2$).
+- Model 2 (`SARIMA(0,1,2)(0,1,0)[12]`): $k = 3$ (parametry $\theta_1, \theta_2$ i $\sigma^2$).
 
 ```{r}
 # tabela kryteriów informacyjnych (metoda ML)
@@ -809,9 +803,9 @@ acf(res_s1_czysta^2, lag.max = 24,
 
 W obu modelach SARIMA na pełnych danych wybija się pojedyncza obserwacja ze stycznia 2013 (`-2,2783` dla Modelu 1 i `-2,2785` dla Modelu 2), co wynika z inicjalizacji pierwszych 13 reszt. To ona zawyża odchylenie standardowe z ok. $0{,}076$ do ok. $0{,}195$ i psuje test normalności. Po jej odcięciu reszty obu modeli SARIMA wyglądają niemal tak samo jak reszty `AR(1)` i `MA(2)` z punktu 9.
 
--   Brak autokorelacji: w teście Ljunga-Boxa hipoteza zerowa $H_0$ zakłada brak autokorelacji reszt (dla opóźnień od 1 do 24, czyli reszty zachowują się jak biały szum). Wszystkie cztery modele przechodzą test dla `lag = 24` bez podstaw do odrzucenia $H_0$: `AR(1)` ($Q^* = 19{,}77$, $df = 23$, $p = 0{,}6559$), `MA(2)` ($Q^* = 16{,}97$, $df = 22$, $p = 0{,}7652$), `SARIMA1` ($Q^* = 16{,}65$, $df = 23$, $p = 0{,}826$) oraz `SARIMA2` ($Q^* = 17{,}43$, $df = 22$, $p = 0{,}7394$). Po odcięciu pierwszych 13 reszt wynik również nie daje podstaw do odrzucenia $H_0$ (`SARIMA1`: $X^2 = 19{,}82$, $df = 23$, $p = 0{,}6526$; `SARIMA2`: $X^2 = 16{,}92$, $df = 22$, $p = 0{,}7676$). Dla `AR(1)`, `MA(2)` oraz obu modeli SARIMA od lutego 2013 wszystkie słupki ACF dla opóźnień 1–24 mieszczą się w pasmie ufności. Należy jednak pamiętać, że brak podstaw do odrzucenia $H_0$ oznacza jedynie brak istotnej autokorelacji liniowej, a nie pełną niezależność reszt.
--   Średnia i wariancja: dla `AR(1)`, `MA(2)` i obu modeli SARIMA od lutego 2013 średnia jest bliska zera (od $-0{,}0095$ do $-0{,}0069$), a rozrzut jest stabilny w czasie - między pierwszą a drugą połową okresu `sd` niemal się nie zmienia (`AR(1)`: `0,074` vs `0,0793`; `MA(2)`: `0,0724` vs `0,08`; `SARIMA1`: `0,0737` vs `0,0792`; `SARIMA2`: `0,0722` vs `0,08`). Potwierdza to również wykres ACF kwadratów reszt modelu `SARIMA1` (od lutego 2013): wszystkie słupki dla opóźnień 1–24 mieszczą się w pasmie ufności, co wskazuje na brak istotnego skupiania zmienności.
--   Normalność reszt Modelu 1: dla pełnego szeregu `SARIMA1` test Shapiro-Wilka odrzuca normalność ($W = 0{,}3850$, $p < 2{,}2 \cdot 10^{-16}$) przez skok w styczniu 2013. Po jego odcięciu test nie daje podstaw do odrzucenia normalności ($W = 0{,}9911$, $p = 0{,}4447$). Na wykresie Q-Q punkty w środku rozkładu (ok. $-1{,}5$ do $1$) leżą bardzo blisko prostej; widać tylko niewielkie odstępstwa na ogonach (lewy koniec i prawy powyżej ok. $1$ układają się lekko nad linią, a ostatni skrajny punkt lekko pod nią).
+- Brak autokorelacji: w teście Ljunga-Boxa hipoteza zerowa $H_0$ zakłada brak autokorelacji reszt (dla opóźnień od 1 do 24, czyli reszty zachowują się jak biały szum). Wszystkie cztery modele przechodzą test dla `lag = 24` bez podstaw do odrzucenia $H_0$: `AR(1)` ($Q^* = 19{,}77$, $df = 23$, $p = 0{,}6559$), `MA(2)` ($Q^* = 16{,}97$, $df = 22$, $p = 0{,}7652$), `SARIMA1` ($Q^* = 16{,}65$, $df = 23$, $p = 0{,}826$) oraz `SARIMA2` ($Q^* = 17{,}43$, $df = 22$, $p = 0{,}7394$). Po odcięciu pierwszych 13 reszt wynik również nie daje podstaw do odrzucenia $H_0$ (`SARIMA1`: $X^2 = 19{,}82$, $df = 23$, $p = 0{,}6526$; `SARIMA2`: $X^2 = 16{,}92$, $df = 22$, $p = 0{,}7676$). Dla `AR(1)`, `MA(2)` oraz obu modeli SARIMA od lutego 2013 wszystkie słupki ACF dla opóźnień 1–24 mieszczą się w pasmie ufności. Należy jednak pamiętać, że brak podstaw do odrzucenia $H_0$ oznacza jedynie brak istotnej autokorelacji liniowej, a nie pełną niezależność reszt.
+- Średnia i wariancja: dla `AR(1)`, `MA(2)` i obu modeli SARIMA od lutego 2013 średnia jest bliska zera (od $-0{,}0095$ do $-0{,}0069$), a rozrzut jest stabilny w czasie - między pierwszą a drugą połową okresu `sd` niemal się nie zmienia (`AR(1)`: `0,074` vs `0,0793`; `MA(2)`: `0,0724` vs `0,08`; `SARIMA1`: `0,0737` vs `0,0792`; `SARIMA2`: `0,0722` vs `0,08`). Potwierdza to również wykres ACF kwadratów reszt modelu `SARIMA1` (od lutego 2013): wszystkie słupki dla opóźnień 1–24 mieszczą się w pasmie ufności, co wskazuje na brak istotnego skupiania zmienności.
+- Normalność reszt Modelu 1: dla pełnego szeregu `SARIMA1` test Shapiro-Wilka odrzuca normalność ($W = 0{,}3850$, $p < 2{,}2 \cdot 10^{-16}$) przez skok w styczniu 2013. Po jego odcięciu test nie daje podstaw do odrzucenia normalności ($W = 0{,}9911$, $p = 0{,}4447$). Na wykresie Q-Q punkty w środku rozkładu (ok. $-1{,}5$ do $1$) leżą bardzo blisko prostej; widać tylko niewielkie odstępstwa na ogonach (lewy koniec i prawy powyżej ok. $1$ układają się lekko nad linią, a ostatni skrajny punkt lekko pod nią).
 
 {{< pagebreak >}}
 
@@ -862,14 +856,14 @@ knitr::kable(
 
 Uzasadnienie wyboru:
 
--   Kryteria informacyjne i prostota: w porównaniu z punktu 11 model `SARIMA(1,1,0)(0,1,0)[12]` wypada lepiej we wszystkich trzech kryteriach niż `SARIMA(0,1,2)(0,1,0)[12]` - różnice na niekorzyść Modelu 2 (liczone przed zaokrągleniem) wynoszą $2{,}24$ dla AIC, $2{,}32$ dla AICc oraz $5{,}28$ dla BIC. Model 1 ma też mniej parametrów ($k = 2$ zamiast $k = 3$), nieco wyższą log-wiarygodność ($178{,}28$ wobec $178{,}16$), istotny i stacjonarny parametr $\hat{\phi}_1 = 0{,}6508$, pełną zbieżność optymalizacji (`code = 0`) i pokrywa się z wynikiem `auto.arima()`.
--   Diagnostyka reszt: w punkcie 12 oba modele SARIMA przeszły test Ljunga-Boxa dla `lag = 24` bez podstaw do odrzucenia $H_0$ (`SARIMA1`: $Q^* = 16{,}65$, $df = 23$, $p = 0{,}826$; `SARIMA2`: $Q^* = 17{,}43$, $df = 22$, $p = 0{,}7394$), a także po odcięciu pierwszych 13 reszt (`SARIMA1`: $X^2 = 19{,}82$, $df = 23$, $p = 0{,}6526$). Od lutego 2013 wszystkie słupki ACF (1–24) mieszczą się w pasmie ufności, średnia reszt jest bliska zera, wariancja pozostaje stabilna, a test Shapiro-Wilka nie odrzuca normalności.
+- Kryteria informacyjne i prostota: w porównaniu z punktu 11 model `SARIMA(1,1,0)(0,1,0)[12]` wypada lepiej we wszystkich trzech kryteriach niż `SARIMA(0,1,2)(0,1,0)[12]` - różnice na niekorzyść Modelu 2 (liczone przed zaokrągleniem) wynoszą $2{,}24$ dla AIC, $2{,}32$ dla AICc oraz $5{,}28$ dla BIC. Model 1 ma też mniej parametrów ($k = 2$ zamiast $k = 3$), nieco wyższą log-wiarygodność ($178{,}28$ wobec $178{,}16$), istotny i stacjonarny parametr $\hat{\phi}_1 = 0{,}6508$, pełną zbieżność optymalizacji (`code = 0`) i pokrywa się z wynikiem `auto.arima()`.
+- Diagnostyka reszt: w punkcie 12 oba modele SARIMA przeszły test Ljunga-Boxa dla `lag = 24` bez podstaw do odrzucenia $H_0$ (`SARIMA1`: $Q^* = 16{,}65$, $df = 23$, $p = 0{,}826$; `SARIMA2`: $Q^* = 17{,}43$, $df = 22$, $p = 0{,}7394$), a także po odcięciu pierwszych 13 reszt (`SARIMA1`: $X^2 = 19{,}82$, $df = 23$, $p = 0{,}6526$). Od lutego 2013 wszystkie słupki ACF (1–24) mieszczą się w pasmie ufności, średnia reszt jest bliska zera, wariancja pozostaje stabilna, a test Shapiro-Wilka nie odrzuca normalności.
 
 Ograniczenia modelu wynikające z diagnostyki:
 
--   Efekt inicjalizacji i zawyżona wariancja w `forecast::Arima()`: pierwsze $d + sD = 13$ reszt zawiera duży skok w styczniu 2013 (`-2,2783`), przez co test Shapiro-Wilka na pełnym szeregu odrzuca normalność. Dodatkowo `mod_sarima1$sigma2 = 0,04158` jest ponad 7 razy wyższe niż wariancja samych reszt od lutego 2013 i niż `stats::arima()$sigma2 = 0,00585`. Skutkuje to ok. $2{,}67$ raza szerszymi przedziałami predykcji z `forecast()`.
--   Drobne odstępstwa na ogonach rozkładu: na wykresie Q-Q (od lutego 2013) widać niewielkie odchylenia od prostej na krańcach rozkładu, a w drugiej połowie okresu `sd` reszt jest nieznacznie wyższe niż w pierwszej.
--   Prosta struktura sezonowa: model wykorzystuje tylko różnicowanie sezonowe $(0,1,0)_{12}$ bez dodatkowych parametrów sezonowych AR/MA, więc zakłada stabilny cykl roczny.
+- Efekt inicjalizacji i zawyżona wariancja w `forecast::Arima()`: pierwsze $d + sD = 13$ reszt zawiera duży skok w styczniu 2013 (`-2,2783`), przez co test Shapiro-Wilka na pełnym szeregu odrzuca normalność. Dodatkowo `mod_sarima1$sigma2 = 0,04158` jest ponad 7 razy wyższe niż wariancja samych reszt od lutego 2013 i niż `stats::arima()$sigma2 = 0,00585`. Skutkuje to ok. $2{,}67$ raza szerszymi przedziałami predykcji z `forecast()`.
+- Drobne odstępstwa na ogonach rozkładu: na wykresie Q-Q (od lutego 2013) widać niewielkie odchylenia od prostej na krańcach rozkładu, a w drugiej połowie okresu `sd` reszt jest nieznacznie wyższe niż w pierwszej.
+- Prosta struktura sezonowa: model wykorzystuje tylko różnicowanie sezonowe $(0,1,0)_{12}$ bez dodatkowych parametrów sezonowych AR/MA, więc zakłada stabilny cykl roczny.
 
 {{< pagebreak >}}
 
@@ -1003,31 +997,234 @@ knitr::kable(
 )
 ```
 
-Błędy prognoz są bardzo małe w stosunku do poziomu szeregu i mieszczą się w przedziale od `-0,1589` do `0,1205`. Największe odchylenie wystąpiło w październiku 2026 r.. W pierwszym kwartale model lekko niedoszacował dane rzeczywiste ($e_h > 0$), a od kwietnia do grudnia nieznacznie je przeszacował ($e_h < 0$).
+Błędy prognoz są bardzo małe w stosunku do poziomu szeregu i mieszczą się w przedziale od `-0,1589` do `0,1205`. Największe odchylenie wystąpiło w październiku 2026 r. W pierwszym kwartale model lekko niedoszacował dane rzeczywiste ($e_h > 0$), a od kwietnia do grudnia nieznacznie je przeszacował ($e_h < 0$).
 
 {{< pagebreak >}}
 
 # 17 Ocena dokładności prognoz
 
+Dla wszystkich pięciu metod (`SARIMA(1,1,0)(0,1,0)[12]`, `SARIMA(0,1,2)(0,1,0)[12]`, `snaive`, `naive`, `meanf`) wywołano funkcję `accuracy(prognoza, test)` i zestawiono miary z wiersza `Test set`: `ME`, `MAE`, `RMSE` oraz `MASE`.
+
+Ponieważ wszystkie realizacje w zbiorze testowym są ściśle dodatnie, do zestawienia dołączono również `MAPE` (wyrażone w procentach). Gdyby w szeregu występowały zera, miara `MAPE` byłaby nieokreślona z powodu dzielenia przez zero; przy wartościach bardzo bliskich zeru niewielkie błędy bezwzględne dawałyby z kolei sztucznie zawyżone i niestabilne błędy procentowe.
+
 ```{r}
+# zestawienie wszystkich 5 metod prognozowania
+metody_fc <- list(
+  "SARIMA(1,1,0)(0,1,0)[12]" = fc_sarima1,
+  "SARIMA(0,1,2)(0,1,0)[12]" = fc_sarima2,
+  "snaive" = fc_snaive,
+  "naive"  = fc_naive,
+  "meanf"  = fc_meanf
+)
 
+czy_dodatnie_test <- all(as.numeric(test) > 0)
 
+# miary dokładności z wiersza Test set (posortowane rosnąco wg RMSE)
+tabela_acc <- do.call(rbind, lapply(names(metody_fc), function(nm) {
+  a <- accuracy(metody_fc[[nm]], test)["Test set", ]
+  data.frame(
+    Metoda = nm,
+    ME   = a["ME"],
+    MAE  = a["MAE"],
+    RMSE = a["RMSE"],
+    MASE = a["MASE"],
+    MAPE = if (czy_dodatnie_test) a["MAPE"] else NA_real_,
+    row.names = NULL
+  )
+}))
+
+tabela_acc <- tabela_acc[order(tabela_acc$RMSE), ]
+rownames(tabela_acc) <- NULL
+
+knitr::kable(
+  tabela_acc,
+  digits = 4,
+  col.names = c("Metoda", "ME", "MAE", "RMSE", "MASE", "MAPE (%)"),
+  caption = "Miary dokładności prognoz na zbiorze testowym (wiersz Test set)"
+)
 ```
+
+Następnie zweryfikowano `MASE` dla modelu preferowanego `SARIMA(1,1,0)(0,1,0)[12]`, dzieląc testowe `MAE` przez średnią bezwzględnych różnic sezonowych na zbiorze treningowym ($T - 12 = 156$ różnic): $$Q = \frac{1}{T - 12} \sum_{t=13}^{T} \vert{}X_t - X_{t-12}\vert{}.$$ Przy $Q = 0$ miara `MASE` byłaby nieokreślona ze względu na dzielenie przez zero.
+
+```{r}
+# ręczne sprawdzenie MASE dla modelu preferowanego
+d_sez <- diff(train, lag = 12)
+Q_sez <- mean(abs(d_sez))
+
+mae_pref <- tabela_acc$MAE[tabela_acc$Metoda == "SARIMA(1,1,0)(0,1,0)[12]"]
+mase_acc <- tabela_acc$MASE[tabela_acc$Metoda == "SARIMA(1,1,0)(0,1,0)[12]"]
+mase_recznie <- if (Q_sez == 0) NA_real_ else mae_pref / Q_sez
+
+tabela_mase <- data.frame(
+  Pozycja = c(
+    "Q (średnia |X_t - X_{t-12}| na zbiorze train)",
+    "MAE modelu preferowanego (test)",
+    "MASE ręcznie (MAE / Q)",
+    "MASE z funkcji accuracy()",
+    "Różnica (ręcznie - accuracy())"
+  ),
+  Wartosc = c(Q_sez, mae_pref, mase_recznie, mase_acc, mase_recznie - mase_acc)
+)
+
+knitr::kable(
+  tabela_mase,
+  digits = 6,
+  col.names = c("Składnik obliczeń", "Wartość"),
+  caption = "Weryfikacja miary MASE dla modelu SARIMA(1,1,0)(0,1,0)[12]"
+)
+```
+
+- **Najmniejsze błędy `MAE` i `RMSE`:** według obu tych miar (a także `MASE` i `MAPE`) najlepszy okazał się wybrany wcześniej model `SARIMA(1,1,0)(0,1,0)[12]` (`MAE = 0,0932`, `RMSE = 0,0990`, `MASE = 0,0090`, `MAPE = 0,0116%`).\
+  Jego `RMSE` jest ok. `2,4` razy mniejszy niż dla drugiego modelu `SARIMA(0,1,2)(0,1,0)[12]` (`0,2413`) i ponad `80` razy mniejszy niż dla najlepszej metody bazowej `snaive` (`7,9596`).
+- **Zgodność `MASE`:** tutaj $Q = 10{,}3825 > 0$, więc `MASE` jest poprawnie określone, a wartość obliczona ręcznie pokrywa się dokładnie z wynikiem `accuracy()`. Poza oboma modelami `SARIMA` wartość `MASE < 1` uzyskała jeszcze metoda `snaive` (`0,7665`), ponieważ średni roczny przyrost w 2026 r. był mniejszy od historycznej średniej w próbie uczącej. Metody `naive` i `meanf` wyraźnie ustępują prostemu przeniesieniu ubiegłego roku.
+- **Kierunek błędów (`ME`):** oba modele `SARIMA` minimalnie przeszacowały realizacje testowe. W metodach `snaive` i `meanf` zachodzi `ME = MAE`, bo wszystkie 12 błędów ma znak dodatni (systematyczne niedoszacowanie przez pominięcie rosnącego trendu).
 
 {{< pagebreak >}}
 
 # 18 Przedziały predykcji dla modelu preferowanego
 
+Dla preferowanego modelu `SARIMA(1,1,0)(0,1,0)[12]` (`mod_pref`) wyznaczono funkcją `forecast()` przedziały predykcji na poziomach 80% i 95% dla horyzontu testowego $h = 1, \dots, 12$ (styczeń–grudzień 2026 r.).
+
 ```{r}
+# przedziały predykcji 80% i 95%
+fc_pi <- forecast(mod_pref, h = h_test, level = c(80, 95))
+y_test_pi <- as.numeric(test)
+lo80 <- as.numeric(fc_pi$lower[, "80%"])
+hi80 <- as.numeric(fc_pi$upper[, "80%"])
+lo95 <- as.numeric(fc_pi$lower[, "95%"])
+hi95 <- as.numeric(fc_pi$upper[, "95%"])
 
+in80 <- (y_test_pi >= lo80) & (y_test_pi <= hi80)
+in95 <- (y_test_pi >= lo95) & (y_test_pi <= hi95)
+w80  <- hi80 - lo80
+w95  <- hi95 - lo95
 
+# podsumowanie pokrycia i szerokości
+tab_pi_podsum <- data.frame(
+  Poziom = c("80%", "95%"),
+  Objete = c(sum(in80), sum(in95)),
+  Udzial = round(100 * c(mean(in80), mean(in95)), 2),
+  Sr_szer = round(c(mean(w80), mean(w95)), 4),
+  Min_szer = round(c(min(w80), min(w95)), 4),
+  Maks_szer = round(c(max(w80), max(w95)), 4)
+)
+
+knitr::kable(
+  tab_pi_podsum,
+  col.names = c("Poziom", "Objęte (z 12)", "Udział (%)", "Śr. szerokość", "Min.", "Maks."),
+  caption = "Pokrycie i szerokość przedziałów predykcji dla modelu preferowanego"
+)
+
+# zestawienie dla poszczególnych miesięcy 2026 r.
+tab_pi_mies <- data.frame(
+  h = 1:h_test,
+  Miesiac = miesiace_test,
+  Test = round(y_test_pi, 2),
+  lo80 = round(lo80, 2),
+  hi80 = round(hi80, 2),
+  lo95 = round(lo95, 2),
+  hi95 = round(hi95, 2),
+  w80_ok = ifelse(in80, "Tak", "Nie"),
+  w95_ok = ifelse(in95, "Tak", "Nie")
+)
+
+knitr::kable(
+  tab_pi_mies,
+  col.names = c("h", "Miesiąc", "Test", "80% dół", "80% góra", "95% dół", "95% góra", "W 80%", "W 95%"),
+  caption = "Przedziały predykcji 80% i 95% na tle wartości testowych"
+)
 ```
+
+Sprawdzono, jak zmieniają się przedziały, gdy użyje się modelu `m1_stats` z bazowego `stats::arima()`.
+
+```{r}
+# porównanie z przedziałami ze stats::arima() (obiekt m1_stats z sekcji 13)
+pr_st <- predict(m1_stats, n.ahead = h_test)
+yh_st <- as.numeric(pr_st$pred)
+se_st <- as.numeric(pr_st$se)
+
+z80 <- qnorm(0.90)
+z95 <- qnorm(0.975)
+
+w80_st <- 2 * z80 * se_st
+w95_st <- 2 * z95 * se_st
+in80_st <- (y_test_pi >= yh_st - z80 * se_st) & (y_test_pi <= yh_st + z80 * se_st)
+in95_st <- (y_test_pi >= yh_st - z95 * se_st) & (y_test_pi <= yh_st + z95 * se_st)
+
+tab_pi_por <- data.frame(
+  Funkcja = c("forecast::Arima()", "forecast::Arima()", "stats::arima()", "stats::arima()"),
+  Poziom = c("80%", "95%", "80%", "95%"),
+  Objete = c(sum(in80), sum(in95), sum(in80_st), sum(in95_st)),
+  Udzial = round(100 * c(mean(in80), mean(in95), mean(in80_st), mean(in95_st)), 2),
+  Sr_szer = round(c(mean(w80), mean(w95), mean(w80_st), mean(w95_st)), 4)
+)
+
+knitr::kable(
+  tab_pi_por,
+  col.names = c("Funkcja", "Poziom", "Objęte (z 12)", "Udział (%)", "Śr. szerokość"),
+  caption = "Porównanie przedziałów z forecast::Arima() i stats::arima()"
+)
+```
+
+```{r}
+#| fig-height: 4.5
+# wykres prognozy z przedziałami 80% i 95% oraz danymi testowymi
+y_rng_pi <- range(c(tail(train, 24), fc_pi$lower, fc_pi$upper, test))
+y_pad_pi <- c(y_rng_pi[1], y_rng_pi[2] + 0.16 * diff(y_rng_pi))
+
+plot(fc_pi, include = 24, ylim = y_pad_pi,
+     fcol = "steelblue", flwd = 2,
+     main = "SARIMA(1,1,0)(0,1,0)[12] — przedziały 80% i 95% vs test",
+     xlab = "Rok", ylab = "Wartość")
+lines(test, col = "firebrick", lwd = 2, lty = 2)
+points(test, col = "firebrick", pch = 16, cex = 0.65)
+legend("topleft", bty = "n", cex = 0.85,
+       legend = c("Train (ostatnie 24 mies.)", "Prognoza", "Test (2026)"),
+       col = c("black", "steelblue", "firebrick"),
+       lty = c(1, 1, 2), lwd = c(1, 2, 2))
+```
+
+```{r}
+#| fig-height: 4
+# przybliżenie na błędy prognoz względem półszerokości przedziałów
+h_idx <- 1:h_test
+plot(h_idx, e_pref, type = "b", pch = 16, col = "firebrick", lwd = 2,
+     ylim = c(-3.8, 4.8),
+     xlab = "Horyzont prognozy h", ylab = "Błąd prognozy (e_h)",
+     main = "Przybliżenie: błędy e_h a półszerokości przedziałów")
+abline(h = 0, col = "gray50", lty = 3)
+lines(h_idx,  w95 / 2, col = "steelblue", lty = 1, lwd = 1.5)
+lines(h_idx, -w95 / 2, col = "steelblue", lty = 1, lwd = 1.5)
+lines(h_idx,  w80 / 2, col = "steelblue", lty = 2, lwd = 1.5)
+lines(h_idx, -w80 / 2, col = "steelblue", lty = 2, lwd = 1.5)
+lines(h_idx,  w80_st / 2, col = "navy", lty = 3, lwd = 1.5)
+lines(h_idx, -w80_st / 2, col = "navy", lty = 3, lwd = 1.5)
+legend("topleft", bty = "n", cex = 0.85, ncol = 2,
+       legend = c("Błąd e_h", "95% (forecast)", "80% (forecast)", "80% (stats)"),
+       col = c("firebrick", "steelblue", "steelblue", "navy"),
+       lty = c(1, 1, 2, 3), lwd = c(2, 1.5, 1.5, 1.5))
+```
+
+Różnice między poziomami 80% i 95%:
+
+- Przy założeniu normalności szerokość przedziału zależy od kwantyla rozkładu normalnego, dlatego przedział 95% jest dla każdego miesiąca około `1,5` raza szerszy od 80%. Daje większą pewność pokrycia kosztem szerszego pasma.
+- Oba przedziały wyraźnie rozszerzają się wraz z horyzontem — od $h = 1$ do $h = 12$ ich szerokość rośnie ok. `8,6` raza (80%: z `0,5226` do `4,4969`; 95%: z `0,7993` do `6,8775`), bo w modelu z różnicowaniem niepewność kumuluje się z każdym kolejnym miesiącem.
+- W wyniku `forecast::Arima()` oba poziomy objęły wszystkie 12 obserwacji, m.in. przez zawyżoną wariancję $\hat{\sigma}^2 = 0{,}04158$. Dla węższych pasm ze `stats::arima()` (ok. `2,7` raza węższych) widać już różnicę: przedział 80% objął `11/12` realizacji (w styczniu 2026 r. błąd `0,1205` lekko przekroczył półszerokość `0,0980`), a przedział 95% nadal wszystkie.
+
+Ograniczenia oceny na 12 obserwacjach:
+
+- Mała próba ($n = 12$): każda pojedyncza obserwacja zmienia udział pokrycia aż o `8,33` punktu procentowego. Dla poziomu 80% można by się spodziewać ok. 9–10 trafień, a dla 95% ok. 11–12, więc przy 12 punktach trudno rzetelnie sprawdzić, czy faktyczne pokrycie odpowiada zakładanym poziomom.
+- Zależność błędów: wszystkie 12 prognoz policzono z jednego momentu (grudzień 2025 r.), więc błędy nie są niezależne (widać to np. po serii 9 ujemnych błędów od kwietnia do grudnia).
+- Jeden rok testowy: wynik dotyczy wyłącznie 2026 r., więc pojedynczy spokojniejszy lub bardziej zmienny rok może mocno zmienić odsetek trafień.
+- Założenia modelu i sposób liczenia wariancji: przedziały opierają się na normalności błędów (na wykresie Q-Q z sekcji 12 były drobne odchylenia na ogonach) i nie uwzględniają niepewności oszacowania parametru $\hat{\phi}_1$, a dodatkowo ich szerokość bardzo mocno zależy od różnicy w $\hat{\sigma}^2$ między `forecast::Arima()` i `stats::arima()`.
 
 {{< pagebreak >}}
 
 # 19 Wnioski
 
-```{r}
+Analiza szeregu czasowego (180 miesięcznych obserwacji z lat 2012–2026) pokazała silny, niemal liniowy trend rosnący oraz bardzo regularną, addytywną sezonowość roczną. Z tego powodu nie logarytmowano danych, a do osiągnięcia stacjonarności zastosowano różnicowanie sezonowe i zwykłe ($d = 1, D = 1$).
 
-
-```
+- **Preferowany model:** jeszcze przed sprawdzeniem wyników na zbiorze testowym wybrano model `SARIMA(1,1,0)(0,1,0)[12]` (wskazany również przez `auto.arima()`). Przy mniejszej liczbie parametrów ($k = 2$ zamiast $k = 3$) uzyskał niższe wartości wszystkich kryteriów informacyjnych niż `SARIMA(0,1,2)(0,1,0)[12]` (AIC niższe o `2,24`, AICc o `2,32`, BIC o `5,28`) oraz nieco wyższą log-wiarygodność. Po odcięciu pierwszych 13 reszt inicjalizacyjnych model przeszedł test Ljunga-Boxa ($Q^* = 19{,}82$, $p = 0{,}6526$) oraz test normalności Shapiro-Wilka ($W = 0{,}9911$, $p = 0{,}4447$), a jego reszty miały średnią bliską zera i stabilną wariancję.
+- **Najmniejsze błędy testowe:** wybór z części diagnostycznej w pełni potwierdził się na 12-miesięcznym zbiorze testowym (2026 r.). Najlepsza według każdej z porównywanych miar okazała się metoda oparta na modelu preferowanym `SARIMA(1,1,0)(0,1,0)[12]` (`ME = -0,0500`, `MAE = 0,0932`, `RMSE = 0,0990`, `MASE = 0,0090`, `MAPE = 0,0116%`). Drugi model `SARIMA(0,1,2)(0,1,0)[12]` osiągnął wyraźnie większe błędy (`MAE = 0,2205`, `RMSE = 0,2413`), a metody bazowe wypadły znacznie słabiej (`snaive`, `naive`, `meanf`). Błędy prognoz modelu preferowanego mieściły się w przedziale od `-0,1589` do `0,1205`, co stanowi znikomy ułamek poziomu szeregu.
+- **Porównanie z metodą sezonową naiwną (`snaive`):** model preferowany zdecydowanie poprawił prognozy względem `snaive`. Wartość `RMSE` spadła z `7,9596` do `0,0990` (o ok. `99%`), a `MAE` z `7,9578` do `0,0932` (również o ok. `99%`). Metoda `snaive` poprawnie przenosi kształt cyklu rocznego, ale systematycznie zaniża prognozy o ok. 8 jednostek, bo nie uwzględnia dalszego wzrostu szeregu. Model `SARIMA(1,1,0)(0,1,0)[12]` wychwytuje zarówno sezonowość, jak i kontynuację trendu.
+- **Przedziały predykcji i ograniczenia:** standardowe przedziały 80% i 95% z `forecast::Arima()` objęły wszystkie 12 obserwacji testowych, ale były silnie poszerzone przez zawyżoną wariancję $\hat{\sigma}^2 = 0{,}04158$ (związaną z początkowym skokiem reszt w styczniu 2013 r.). Przy użyciu wariancji ze `stats::arima()` ($\hat{\sigma}^2 = 0{,}00585$) pasma są ok. `2,7` raza węższe: przedział 80% objął `11/12` realizacji, a 95% nadal wszystkie `12/12`. Ze względu na małą liczbę obserwacji testowych ($n = 12$) oraz zależność błędów w jednym roku wynik ten należy traktować ostrożnie; dodatkowo model opiera się na prostej strukturze sezonowej bez dodatkowych składników sezonowych AR/MA i wykazuje drobne odstępstwa na ogonach wykresu Q-Q.
